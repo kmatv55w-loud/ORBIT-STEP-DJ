@@ -192,12 +192,6 @@
       font-size: 1.25rem;
     }
 
-    body.stage-focus .foot-pad {
-      width: 144px;
-      height: 56px;
-      font-size: 1.1rem;
-    }
-
     .panel {
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -311,57 +305,6 @@
       color: #e2eeff;
       min-height: 1.4em;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-    }
-
-    /* Step L / R Indicator */
-    .step-row {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      margin-top: 14px;
-    }
-
-    .foot-pad {
-      width: 112px;
-      height: 46px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(8, 14, 32, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--muted);
-      transition: transform 0.08s, background 0.08s, box-shadow 0.08s, color 0.08s;
-    }
-
-    .foot-pad.active-l {
-      background: rgba(0, 240, 255, 0.34);
-      border-color: var(--cyan);
-      color: #fff;
-      transform: scale(1.12);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.75);
-    }
-
-    .foot-pad.active-r {
-      background: rgba(255, 42, 133, 0.34);
-      border-color: var(--magenta);
-      color: #fff;
-      transform: scale(1.12);
-      box-shadow: 0 0 24px rgba(255, 42, 133, 0.75);
-    }
-
-    .step-count {
-      font-size: 0.95rem;
-      color: #cfe2ff;
-      font-weight: 800;
-      min-width: 96px;
-      text-align: center;
-      letter-spacing: 0.06em;
     }
 
     /* Transport Buttons */
@@ -697,12 +640,6 @@
             <div id="timerDigits" class="timer-digits">30.00</div>
             <div id="statusMsg" class="status-msg">目を閉じて、リズムに合わせてその場で足踏み！</div>
           </div>
-
-          <div class="step-row">
-            <div id="footL" class="foot-pad">👟 L (左)</div>
-            <div id="stepCount" class="step-count">0 STEPS</div>
-            <div id="footR" class="foot-pad">R (右) 👟</div>
-          </div>
         </div>
 
         <div class="transport">
@@ -893,7 +830,7 @@
       // 2. State
       // =========================================================
       const COUNTDOWN_SEC = 10;
-      const VOICE_LEAD_SEC = 0.22; // Compensate SpeechSynthesis startup latency
+      const VOICE_LEAD_SEC = 0.08; // Low latency lead for local offline TTS
       const state = {
         trackKey: 'house',
         bpm: 120,
@@ -906,12 +843,11 @@
 
         mode: 'standby', // 'standby' | 'countdown' | 'running' | 'done'
         countdownStartCtx: 0,
-        lastCountdownSec: -1,
-        lastCountdownVoice: -1,
+        countdownVal: 10,
+        countdownStepTimer: null,
         startTimeCtx: 0,
         elapsedSec: 0,
         stepCounter: 0,
-        beatCounter: 0,
         nextNoteTime: 0,
         current16th: 0,
         barCount: 0,
@@ -1618,23 +1554,35 @@
         if (!('speechSynthesis' in window)) return;
         const voices = window.speechSynthesis.getVoices() || [];
         const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-        const priority = ['google us english', 'natural', 'aria', 'jenny', 'samantha', 'daniel', 'zira', 'david'];
+        // Prefer LOCAL (offline, near-zero latency) English voices to prevent network jitter!
+        const localEn = enVoices.filter((v) => v.localService);
+        const pool = localEn.length > 0 ? localEn : enVoices;
+        const priority = ['aria', 'jenny', 'samantha', 'daniel', 'zira', 'david', 'mark', 'english'];
         for (const key of priority) {
-          const found = enVoices.find((v) => v.name.toLowerCase().includes(key));
+          const found = pool.find((v) => v.name.toLowerCase().includes(key));
           if (found) {
             preferredEnVoice = found;
             return;
           }
         }
-        preferredEnVoice = enVoices[0] || null;
+        preferredEnVoice = pool[0] || null;
       }
       if ('speechSynthesis' in window) {
         pickEnglishVoice();
         window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
       }
 
-      function speak(text, rate = 0.9, interrupt = false) {
-        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+      function speak(text, rate = 0.9, interrupt = false, onStartCb = null) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) {
+          if (onStartCb) onStartCb();
+          return;
+        }
+        let fired = false;
+        const triggerOnce = () => {
+          if (fired) return;
+          fired = true;
+          if (onStartCb) onStartCb();
+        };
         try {
           if (interrupt || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
@@ -1646,9 +1594,15 @@
           u.pitch = 0.96;
           u.volume = Math.min(1, state.masterVolume + 0.15);
           activeUtterance = u;
+          u.onstart = triggerOnce;
+          u.onerror = triggerOnce;
           u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
           window.speechSynthesis.speak(u);
-        } catch (_) {}
+          // Safety fallback in case browser doesn't fire onstart promptly
+          if (onStartCb) setTimeout(triggerOnce, 320);
+        } catch (_) {
+          triggerOnce();
+        }
       }
 
       // =========================================================
@@ -1796,20 +1750,11 @@
           }
         }
 
-        // Visual Beat & Footstep Sync
+        // Visual Beat Pulse Sync
         if (step % 4 === 0) {
-          const isLeft = (state.beatCounter % 2 === 0);
-          state.beatCounter++;
           scheduleUI(rawTime, () => {
             state.beatPulse = 1.0;
             state.stepCounter++;
-            stepCountEl.textContent = `${state.stepCounter} STEPS`;
-            footL.classList.toggle('active-l', isLeft);
-            footR.classList.toggle('active-r', !isLeft);
-            setTimeout(() => {
-              footL.classList.remove('active-l');
-              footR.classList.remove('active-r');
-            }, Math.max(90, (60000 / state.bpm) * 0.45));
           });
         }
       }
@@ -1837,23 +1782,28 @@
       }
 
       // =========================================================
-      // 6. Mission Control (Lounge / 10s Countdown / Mission / Done)
+      // 6. Mission Control (Lounge / Voice-Synced 10s Countdown / Mission)
       // =========================================================
+      function clearCountdownTimer() {
+        if (state.countdownStepTimer) {
+          clearTimeout(state.countdownStepTimer);
+          state.countdownStepTimer = null;
+        }
+      }
+
       function enterStandby(resetDisplay = true) {
         clearTimeout(state.autoLoungeTimer);
+        clearCountdownTimer();
         state.mode = 'standby';
 
         startBtn.textContent = state.durationSec > 0 ? `▶ START ${state.durationSec}s MISSION` : '▶ START DJ PLAY';
         startBtn.classList.remove('running');
-        footL.classList.remove('active-l');
-        footR.classList.remove('active-r');
 
         if (resetDisplay) {
           setPhase(state.loungeEnabled && audioCtx ? 'LOUNGE STANDBY' : 'STANDBY', '');
           timerDigits.classList.remove('warn', 'done');
           timerDigits.textContent = state.durationSec > 0 ? state.durationSec.toFixed(2) : '∞';
           statusMsg.textContent = 'STARTを押すと10秒前カウントダウンが始まります';
-          stepCountEl.textContent = '0 STEPS';
         }
 
         if (audioCtx && state.loungeEnabled) {
@@ -1863,9 +1813,40 @@
         }
       }
 
+      function runCountdownStep(n) {
+        if (state.mode !== 'countdown') return;
+
+        if (n <= 0) {
+          speak('Go!', 0.98, false, () => {
+            if (state.mode === 'countdown') launchMainMission();
+          });
+          return;
+        }
+
+        speak(COUNT_WORDS[n], 0.94, false, () => {
+          if (state.mode !== 'countdown') return;
+          state.countdownVal = n;
+          state.countdownStartCtx = audioCtx.currentTime - (COUNTDOWN_SEC - n);
+          timerDigits.textContent = `T-${n}`;
+          if (n <= 3) {
+            setPhase('GET READY!', 'warn');
+            timerDigits.classList.add('warn');
+          } else {
+            setPhase('COUNTDOWN', '');
+            timerDigits.classList.remove('warn');
+          }
+          state.beatPulse = 0.85;
+          playSoftPulse(audioCtx.currentTime, n <= 3);
+
+          clearCountdownTimer();
+          state.countdownStepTimer = setTimeout(() => runCountdownStep(n - 1), 1000);
+        });
+      }
+
       function startMission() {
         ensureAudio();
         clearTimeout(state.autoLoungeTimer);
+        clearCountdownTimer();
 
         if (state.mode === 'running' || state.mode === 'countdown') {
           stopMission(true);
@@ -1873,12 +1854,8 @@
         }
 
         state.stepCounter = 0;
-        state.beatCounter = 0;
         state.lastAnnouncedSec = -1;
         state.lastFinalVoice = -1;
-        state.lastCountdownSec = COUNTDOWN_SEC + 1;
-        state.lastCountdownVoice = COUNTDOWN_SEC + 1;
-        stepCountEl.textContent = '0 STEPS';
 
         if (state.durationSec === 0) {
           // Endless DJ Mode starts immediately
@@ -1887,12 +1864,14 @@
           setPhase('ENDLESS DJ', '');
           statusMsg.textContent = 'エンドレスDJモード再生中！自由に操作できます';
         } else {
-          // 10-Second Pre-Launch Countdown!
+          // 10-Second Voice-Synced Pre-Launch Countdown!
           state.mode = 'countdown';
+          state.countdownVal = COUNTDOWN_SEC;
           state.countdownStartCtx = audioCtx.currentTime;
-          setPhase('T-MINUS 10s', '');
-          timerDigits.textContent = '10';
+          setPhase('COUNTDOWN', '');
+          timerDigits.textContent = `T-${COUNTDOWN_SEC}`;
           statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
+          runCountdownStep(COUNTDOWN_SEC);
         }
 
         startBtn.textContent = '⏹ CANCEL / STOP';
@@ -1903,23 +1882,20 @@
       }
 
       function launchMainMission() {
+        clearCountdownTimer();
         state.mode = 'running';
         state.startTimeCtx = audioCtx.currentTime;
         state.lastAnnouncedSec = -1;
         state.lastFinalVoice = -1;
-        state.beatCounter = 0;
         state.stepCounter = 0;
         playSoftPulse(audioCtx.currentTime, true);
-        if (state.lastCountdownVoice !== 0) {
-          state.lastCountdownVoice = 0;
-          speak('Go!', 1.0, false);
-        }
         setPhase('LAUNCH!', '');
         timerDigits.classList.remove('warn');
         statusMsg.textContent = 'スタート！ビートに合わせて足踏み！';
       }
 
       function stopMission(resetDisplay = true) {
+        clearCountdownTimer();
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (_) {}
         }
@@ -1927,6 +1903,7 @@
       }
 
       function completeMission() {
+        clearCountdownTimer();
         state.mode = 'done';
         stopScheduler();
         playFinishFanfare();
@@ -1936,12 +1913,10 @@
         timerDigits.textContent = '0.00';
         timerDigits.classList.remove('warn');
         timerDigits.classList.add('done');
-        statusMsg.textContent = `ストップ！目を開けてズレを確認しよう（約 ${state.stepCounter} 歩）`;
+        statusMsg.textContent = 'ストップ！目を開けて位置のズレを確認しよう！';
 
         startBtn.textContent = `▶ RETRY ${state.durationSec}s MISSION`;
         startBtn.classList.remove('running');
-        footL.classList.remove('active-l');
-        footR.classList.remove('active-r');
 
         // Smoothly resume calm standby lounge BGM after 5.5 seconds of quiet reflection
         clearTimeout(state.autoLoungeTimer);
@@ -1988,43 +1963,11 @@
 
         let progressRatio = 1;
 
-        // 1) 10-Second Pre-Launch Countdown Loop (with latency-compensated voice sync)
+        // 1) 10-Second Pre-Launch Countdown Ring Progress (display & audio synced via runCountdownStep)
         if (state.mode === 'countdown' && audioCtx) {
           const elapsedCd = audioCtx.currentTime - state.countdownStartCtx;
           const remCd = Math.max(0, COUNTDOWN_SEC - elapsedCd);
           progressRatio = remCd / COUNTDOWN_SEC;
-
-          if (remCd <= 0) {
-            launchMainMission();
-          } else {
-            const secCeil = Math.ceil(remCd);
-            timerDigits.textContent = `T-${secCeil}`;
-            if (secCeil <= 3) {
-              setPhase('GET READY!', 'warn');
-              timerDigits.classList.add('warn');
-            } else {
-              setPhase('COUNTDOWN', '');
-            }
-
-            // Visual & WebAudio pulse right on the exact second boundary
-            if (secCeil !== state.lastCountdownSec && secCeil >= 1 && secCeil <= 10) {
-              state.lastCountdownSec = secCeil;
-              state.beatPulse = 0.85;
-              playSoftPulse(audioCtx.currentTime, secCeil <= 3);
-            }
-
-            // Pre-trigger SpeechSynthesis slightly early to absorb OS TTS startup latency
-            const voiceTarget = Math.ceil(remCd - VOICE_LEAD_SEC);
-            if (voiceTarget !== state.lastCountdownVoice) {
-              if (voiceTarget >= 1 && voiceTarget <= 10) {
-                state.lastCountdownVoice = voiceTarget;
-                speak(COUNT_WORDS[voiceTarget], 0.98, false);
-              } else if (voiceTarget === 0 && remCd <= VOICE_LEAD_SEC) {
-                state.lastCountdownVoice = 0;
-                speak('Go!', 1.0, false);
-              }
-            }
-          }
         }
 
         // 2) Main 30s Mission Timer Loop
@@ -2100,8 +2043,8 @@
 
         // Draw circular progress ring in center
         const cx = w / 2;
-        const cy = h / 2 - 12;
-        const radius = Math.min(w, h) * 0.37 + state.beatPulse * 6;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.41 + state.beatPulse * 6;
 
         // Track ring
         ctx.beginPath();
@@ -2133,9 +2076,6 @@
       const phaseBadge = document.getElementById('phaseBadge');
       const timerDigits = document.getElementById('timerDigits');
       const statusMsg = document.getElementById('statusMsg');
-      const stepCountEl = document.getElementById('stepCount');
-      const footL = document.getElementById('footL');
-      const footR = document.getElementById('footR');
       const deckInfo = document.getElementById('deckInfo');
 
       const bpmSlider = document.getElementById('bpmSlider');
