@@ -495,42 +495,106 @@
       text-decoration: line-through;
     }
 
-    /* SFX Pads */
+    /* SFX Pads - Hardware MPC / DJ Controller Style */
     .pad-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(4, 8, 20, 0.92), rgba(9, 15, 34, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.7);
     }
 
     .sfx-pad {
+      --pad-color: #00f0ff;
       position: relative;
-      border: 1px solid rgba(255, 42, 133, 0.35);
-      background: linear-gradient(160deg, rgba(255, 42, 133, 0.16), rgba(14, 22, 46, 0.9));
-      color: #fff;
-      border-radius: 12px;
-      padding: 12px 8px;
-      font-size: 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--pad-color) 18%, transparent), transparent 65%),
+        linear-gradient(180deg, #1b243f 0%, #11182c 60%, #0b1020 100%);
+      color: #eef6ff;
+      border-radius: 11px;
+      padding: 14px 8px 11px;
+      font-size: 0.78rem;
       font-weight: 800;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      transition: transform 0.08s, box-shadow 0.12s, border-color 0.12s;
+      box-shadow:
+        0 5px 0 #050814,
+        0 7px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.06s ease, box-shadow 0.08s ease, border-color 0.12s ease, background 0.12s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    /* Top LED Strip on each hardware pad */
+    .sfx-pad::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--pad-color);
+      box-shadow: 0 0 10px var(--pad-color);
+      opacity: 0.85;
+      transition: opacity 0.1s, box-shadow 0.1s, left 0.1s, right 0.1s;
+    }
+
+    .sfx-pad:hover {
+      border-color: color-mix(in srgb, var(--pad-color) 60%, white);
+    }
+
+    .sfx-pad[data-sfx="airhorn"] { --pad-color: #ffd166; }
+    .sfx-pad[data-sfx="scratch"] { --pad-color: #00f0ff; }
+    .sfx-pad[data-sfx="laser"]   { --pad-color: #ff2a85; }
+    .sfx-pad[data-sfx="roger"]   { --pad-color: #00ff9d; }
+    .sfx-pad[data-sfx="riser"]   { --pad-color: #a855f7; }
+    .sfx-pad[data-sfx="cheer"]   { --pad-color: #ff7b3a; }
+
+    .sfx-pad .pad-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
     }
 
     .sfx-pad span.key-hint {
-      font-size: 0.65rem;
+      font-size: 0.63rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .sfx-pad:active,
     .sfx-pad.hit {
-      transform: scale(0.95);
-      border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
-      background: linear-gradient(160deg, rgba(255, 209, 102, 0.3), rgba(255, 42, 133, 0.25));
+      transform: translateY(3px);
+      border-color: var(--pad-color);
+      box-shadow:
+        0 2px 0 #050814,
+        0 0 22px color-mix(in srgb, var(--pad-color) 65%, transparent),
+        inset 0 0 18px color-mix(in srgb, var(--pad-color) 40%, transparent);
+      background:
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--pad-color) 45%, transparent), transparent 75%),
+        linear-gradient(180deg, #212c4d 0%, #141d36 100%);
+    }
+
+    .sfx-pad:active::before,
+    .sfx-pad.hit::before {
+      left: 6%;
+      right: 6%;
+      opacity: 1;
+      box-shadow: 0 0 16px var(--pad-color), 0 0 28px var(--pad-color);
     }
 
     /* Footer guide */
@@ -569,6 +633,7 @@
           <button class="pill-btn" data-duration="15">15秒練習</button>
           <button class="pill-btn" data-duration="0">∞ DJモード</button>
         </div>
+        <button id="loungeToggle" class="toggle-btn on">🌌 待機BGM: ON</button>
         <button id="voiceToggle" class="toggle-btn on">🗣️ Voice (EN): ON</button>
       </div>
     </header>
@@ -672,12 +737,12 @@
         </div>
 
         <div class="pad-grid">
-          <button class="sfx-pad" data-sfx="airhorn">📢 AIR HORN<span class="key-hint">Key 1</span></button>
-          <button class="sfx-pad" data-sfx="scratch">💿 SCRATCH<span class="key-hint">Key 2</span></button>
-          <button class="sfx-pad" data-sfx="laser">🔫 LASER<span class="key-hint">Key 3</span></button>
-          <button class="sfx-pad" data-sfx="roger">📡 ROGER!<span class="key-hint">Key 4</span></button>
-          <button class="sfx-pad" data-sfx="riser">🚀 RISER<span class="key-hint">Key 5</span></button>
-          <button class="sfx-pad" data-sfx="cheer">👏 YEAH!<span class="key-hint">Key 6</span></button>
+          <button class="sfx-pad" data-sfx="airhorn"><span class="pad-icon">📢</span><span>AIR HORN</span><span class="key-hint">KEY 1</span></button>
+          <button class="sfx-pad" data-sfx="scratch"><span class="pad-icon">💿</span><span>SCRATCH</span><span class="key-hint">KEY 2</span></button>
+          <button class="sfx-pad" data-sfx="laser"><span class="pad-icon">🌌</span><span>WARP FX</span><span class="key-hint">KEY 3</span></button>
+          <button class="sfx-pad" data-sfx="roger"><span class="pad-icon">📡</span><span>NASA COMM</span><span class="key-hint">KEY 4</span></button>
+          <button class="sfx-pad" data-sfx="riser"><span class="pad-icon">🚀</span><span>RISER</span><span class="key-hint">KEY 5</span></button>
+          <button class="sfx-pad" data-sfx="cheer"><span class="pad-icon">👏</span><span>CHEER</span><span class="key-hint">KEY 6</span></button>
         </div>
       </section>
     </div>
@@ -775,16 +840,20 @@
       // =========================================================
       // 2. State
       // =========================================================
+      const COUNTDOWN_SEC = 10;
       const state = {
         trackKey: 'house',
         bpm: 120,
         durationSec: 30, // 30, 15, or 0 (endless)
         voiceEnabled: true,
+        loungeEnabled: true,
         filterAmount: 0, // -100..100
         masterVolume: 0.85,
         stems: { kick: true, perc: true, bass: true, synth: true },
 
-        mode: 'idle', // 'idle' | 'countin' | 'running' | 'done'
+        mode: 'standby', // 'standby' | 'countdown' | 'running' | 'done'
+        countdownStartCtx: 0,
+        lastCountdownSec: -1,
         startTimeCtx: 0,
         elapsedSec: 0,
         stepCounter: 0,
@@ -794,7 +863,7 @@
         barCount: 0,
         lastAnnouncedSec: -1,
         beatPulse: 0,
-        footSide: 0 // 0=L, 1=R
+        autoLoungeTimer: null
       };
 
       // =========================================================
@@ -1254,133 +1323,246 @@
         });
       }
 
-      // --- DJ Sampler FX (with Reverb for natural blend) ---
+      // --- DJ Sampler FX (Pro Hardware Texture + Reverb/Delay) ---
       function triggerSFX(type) {
         ensureAudio();
         const now = audioCtx.currentTime;
 
         if (type === 'airhorn') {
-          [0, 0.15, 0.30].forEach((offset, i) => {
-            const dur = i === 2 ? 0.55 : 0.12;
-            const flt = audioCtx.createBiquadFilter();
-            flt.type = 'lowpass';
-            flt.frequency.value = 2600;
-            flt.connect(masterGain);
-            flt.connect(reverbSend);
-            [440, 554.37, 659.25].forEach((f) => {
+          // Authentic Reggae/Club Airhorn with pitch-bend, formant filter, soft overdrive & delay
+          const shaper = audioCtx.createWaveShaper();
+          shaper.curve = makeSoftClipCurve(32);
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1150;
+          bp.Q.value = 1.1;
+          const outG = audioCtx.createGain();
+          outG.gain.value = 0.72;
+          shaper.connect(bp);
+          bp.connect(outG);
+          outG.connect(masterGain);
+          outG.connect(reverbSend);
+          outG.connect(delaySend);
+
+          [0, 0.145, 0.29].forEach((offset, i) => {
+            const dur = i === 2 ? 0.62 : 0.11;
+            const ratios = [1, 1.258, 1.498, 2.004]; // Slightly detuned brass stack
+            ratios.forEach((r, idx) => {
               const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
+              const g = audioCtx.createGain();
               osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(f * 0.96, now + offset);
-              osc.frequency.exponentialRampToValueAtTime(f * 1.02, now + offset + 0.04);
-              gain.gain.setValueAtTime(0.11, now + offset);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
-              osc.connect(gain);
-              gain.connect(flt);
+              const baseF = 392 * r;
+              osc.frequency.setValueAtTime(baseF * 0.91, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(baseF * 1.01, now + offset + 0.032);
+              osc.frequency.setTargetAtTime(baseF * 0.995, now + offset + 0.05, 0.12);
+              g.gain.setValueAtTime(0.001, now + offset);
+              g.gain.linearRampToValueAtTime(idx === 3 ? 0.06 : 0.12, now + offset + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+              osc.connect(g);
+              g.connect(shaper);
               osc.start(now + offset);
               osc.stop(now + offset + dur + 0.02);
             });
           });
         } else if (type === 'scratch') {
-          [0, 0.13].forEach((offset) => {
+          // Realistic Vinyl Baby Scratch (tonal chirp + groove friction)
+          [
+            { off: 0.00, dur: 0.095, f1: 280, f2: 1450, f3: 240 },
+            { off: 0.105, dur: 0.085, f1: 260, f2: 1750, f3: 320 },
+            { off: 0.205, dur: 0.130, f1: 300, f2: 1900, f3: 210 }
+          ].forEach((s) => {
+            const t = now + s.off;
+            // Tonal record voice
+            const osc = audioCtx.createOscillator();
+            const oFlt = audioCtx.createBiquadFilter();
+            const oGain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(s.f1 * 0.5, t);
+            osc.frequency.exponentialRampToValueAtTime(s.f2 * 0.5, t + s.dur * 0.45);
+            osc.frequency.exponentialRampToValueAtTime(s.f3 * 0.5, t + s.dur);
+            oFlt.type = 'bandpass';
+            oFlt.frequency.setValueAtTime(s.f1, t);
+            oFlt.frequency.exponentialRampToValueAtTime(s.f2, t + s.dur * 0.45);
+            oFlt.frequency.exponentialRampToValueAtTime(s.f3, t + s.dur);
+            oFlt.Q.value = 3.2;
+            oGain.gain.setValueAtTime(0.001, t);
+            oGain.gain.linearRampToValueAtTime(0.38, t + 0.012);
+            oGain.gain.exponentialRampToValueAtTime(0.001, t + s.dur);
+            osc.connect(oFlt);
+            oFlt.connect(oGain);
+            oGain.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + s.dur + 0.02);
+
+            // Vinyl friction texture
             const noise = audioCtx.createBufferSource();
             noise.buffer = pinkNoiseBuffer;
-            const flt = audioCtx.createBiquadFilter();
-            const gain = audioCtx.createGain();
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(420, now + offset);
-            flt.frequency.exponentialRampToValueAtTime(2200, now + offset + 0.055);
-            flt.frequency.exponentialRampToValueAtTime(380, now + offset + 0.11);
-            flt.Q.value = 5.0;
-            gain.gain.setValueAtTime(0.65, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
-            noise.connect(flt);
-            flt.connect(gain);
-            gain.connect(masterGain);
-            noise.start(now + offset);
-            noise.stop(now + offset + 0.13);
+            const nFlt = audioCtx.createBiquadFilter();
+            nFlt.type = 'bandpass';
+            nFlt.frequency.setValueAtTime(s.f1 * 1.4, t);
+            nFlt.frequency.exponentialRampToValueAtTime(s.f2 * 1.6, t + s.dur * 0.45);
+            nFlt.frequency.exponentialRampToValueAtTime(s.f3 * 1.4, t + s.dur);
+            nFlt.Q.value = 4.0;
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(0.42, t);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + s.dur);
+            noise.connect(nFlt);
+            nFlt.connect(nGain);
+            nGain.connect(masterGain);
+            noise.start(t);
+            noise.stop(t + s.dur + 0.02);
           });
         } else if (type === 'laser') {
-          const osc = audioCtx.createOscillator();
+          // Cinematic Sci-Fi Warp Sweep (FM shimmer + sub dive + stereo delay)
+          const carrier = audioCtx.createOscillator();
+          const mod = audioCtx.createOscillator();
+          const modGain = audioCtx.createGain();
           const flt = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1600, now);
-          osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+
+          carrier.type = 'sine';
+          carrier.frequency.setValueAtTime(1280, now);
+          carrier.frequency.exponentialRampToValueAtTime(68, now + 0.55);
+
+          mod.type = 'triangle';
+          mod.frequency.setValueAtTime(190, now);
+          mod.frequency.exponentialRampToValueAtTime(28, now + 0.55);
+          modGain.gain.setValueAtTime(340, now);
+          modGain.gain.exponentialRampToValueAtTime(10, now + 0.5);
+
           flt.type = 'lowpass';
-          flt.frequency.value = 2400;
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.connect(flt);
+          flt.frequency.setValueAtTime(3200, now);
+          flt.frequency.exponentialRampToValueAtTime(350, now + 0.55);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(flt);
           flt.connect(gain);
           gain.connect(masterGain);
           gain.connect(delaySend);
-          osc.start(now);
-          osc.stop(now + 0.31);
-        } else if (type === 'roger') {
-          // Soft NASA Quindar tone with gentle envelope
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(2475, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.2, now + 0.015);
-          gain.gain.setValueAtTime(0.2, now + 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-          osc.connect(gain);
-          gain.connect(masterGain);
           gain.connect(reverbSend);
-          osc.start(now);
-          osc.stop(now + 0.24);
+
+          carrier.start(now);
+          mod.start(now);
+          carrier.stop(now + 0.6);
+          mod.stop(now + 0.6);
+        } else if (type === 'roger') {
+          // Authentic Apollo NASA Quindar Comm (2525Hz intro + subtle radio static + 2475Hz outro)
+          const playQuindar = (freq, startOff, dur) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + startOff);
+            gain.gain.setValueAtTime(0.001, now + startOff);
+            gain.gain.linearRampToValueAtTime(0.18, now + startOff + 0.012);
+            gain.gain.setValueAtTime(0.18, now + startOff + dur - 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOff + dur);
+            osc.connect(gain);
+            gain.connect(masterGain);
+            gain.connect(reverbSend);
+            osc.start(now + startOff);
+            osc.stop(now + startOff + dur + 0.02);
+          };
+          playQuindar(2525, 0.00, 0.16);
+          playQuindar(2475, 0.30, 0.14);
+
+          // Soft space radio squelch between beeps
+          const squelch = audioCtx.createBufferSource();
+          squelch.buffer = pinkNoiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1850;
+          bp.Q.value = 3.5;
+          const sg = audioCtx.createGain();
+          sg.gain.setValueAtTime(0.001, now + 0.14);
+          sg.gain.linearRampToValueAtTime(0.09, now + 0.18);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          squelch.connect(bp);
+          bp.connect(sg);
+          sg.connect(masterGain);
+          squelch.start(now + 0.14);
+          squelch.stop(now + 0.36);
         } else if (type === 'riser') {
+          // Pro EDM Sweeping Riser + Subtle Sub Impact
           const noise = audioCtx.createBufferSource();
           noise.buffer = pinkNoiseBuffer;
           const flt = audioCtx.createBiquadFilter();
-          const gain = audioCtx.createGain();
+          const nGain = audioCtx.createGain();
           flt.type = 'bandpass';
-          flt.frequency.setValueAtTime(280, now);
-          flt.frequency.exponentialRampToValueAtTime(4200, now + 1.15);
-          flt.Q.value = 2.8;
-          gain.gain.setValueAtTime(0.02, now);
-          gain.gain.linearRampToValueAtTime(0.45, now + 1.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+          flt.frequency.setValueAtTime(240, now);
+          flt.frequency.exponentialRampToValueAtTime(5200, now + 1.25);
+          flt.Q.value = 3.0;
+          nGain.gain.setValueAtTime(0.02, now);
+          nGain.gain.exponentialRampToValueAtTime(0.48, now + 1.2);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
           noise.connect(flt);
-          flt.connect(gain);
-          gain.connect(masterGain);
-          gain.connect(reverbSend);
+          flt.connect(nGain);
+          nGain.connect(masterGain);
+          nGain.connect(reverbSend);
           noise.start(now);
-          noise.stop(now + 1.22);
+          noise.stop(now + 1.35);
+
+          // Rising harmonic shimmer
+          const osc = audioCtx.createOscillator();
+          const oFlt = audioCtx.createBiquadFilter();
+          const oGain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(960, now + 1.25);
+          oFlt.type = 'lowpass';
+          oFlt.frequency.value = 1800;
+          oGain.gain.setValueAtTime(0.01, now);
+          oGain.gain.linearRampToValueAtTime(0.14, now + 1.2);
+          oGain.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
+          osc.connect(oFlt);
+          oFlt.connect(oGain);
+          oGain.connect(masterGain);
+          oGain.connect(reverbSend);
+          osc.start(now);
+          osc.stop(now + 1.35);
         } else if (type === 'cheer') {
-          for (let i = 0; i < 5; i++) {
-            const t = now + i * 0.032;
+          // Layered Crowd Applause & Warm Cheer Swell
+          const formants = [650, 1150, 1850, 2600];
+          formants.forEach((f, idx) => {
             const noise = audioCtx.createBufferSource();
             noise.buffer = pinkNoiseBuffer;
             const bp = audioCtx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 900 + i * 240;
-            bp.Q.value = 1.4;
+            bp.frequency.value = f;
+            bp.Q.value = 3.2;
             const g = audioCtx.createGain();
-            g.gain.setValueAtTime(0.22, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(idx < 2 ? 0.16 : 0.09, now + 0.18);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
             noise.connect(bp);
             bp.connect(g);
             g.connect(masterGain);
             g.connect(reverbSend);
-            noise.start(t);
-            noise.stop(t + 0.54);
+            noise.start(now);
+            noise.stop(now + 1.2);
+          });
+          // Natural staggered claps on top
+          for (let i = 0; i < 8; i++) {
+            const t = now + i * 0.065 + Math.random() * 0.025;
+            playClapSnare(t, 0.35 + Math.random() * 0.25, false);
           }
         }
       }
 
       // =========================================================
-      // 4. Voice Guide (Calm, Natural English via Web Speech API)
+      // 4. Voice Guide (Calm, Reliable English via Web Speech API)
       // =========================================================
       let preferredEnVoice = null;
+      let activeUtterance = null; // Prevent GC cutoff in Chromium
+
       function pickEnglishVoice() {
         if (!('speechSynthesis' in window)) return;
         const voices = window.speechSynthesis.getVoices() || [];
         const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-        // Prefer high-quality natural English voices
         const priority = ['google us english', 'natural', 'aria', 'jenny', 'samantha', 'daniel', 'zira', 'david'];
         for (const key of priority) {
           const found = enVoices.find((v) => v.name.toLowerCase().includes(key));
@@ -1396,22 +1578,26 @@
         window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
       }
 
-      function speak(text, rate = 0.86) {
+      function speak(text, rate = 0.88, interrupt = false) {
         if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
         try {
-          window.speechSynthesis.cancel();
+          if (interrupt && window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+          }
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'en-US';
           if (preferredEnVoice) u.voice = preferredEnVoice;
           u.rate = rate;
           u.pitch = 0.96;
           u.volume = Math.min(1, state.masterVolume + 0.15);
+          activeUtterance = u;
+          u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
           window.speechSynthesis.speak(u);
         } catch (_) {}
       }
 
       // =========================================================
-      // 5. Lookahead Sequencer & Mission Engine
+      // 5. Lookahead Sequencer (Lounge -> 10s Countdown -> Mission)
       // =========================================================
       const LOOKAHEAD_MS = 25;
       const SCHEDULE_AHEAD_SEC = 0.12;
@@ -1420,46 +1606,87 @@
         return (60.0 / state.bpm) / 4.0;
       }
 
+      function ensureSchedulerRunning() {
+        if (!audioCtx) return;
+        if (!schedulerTimer) {
+          state.nextNoteTime = audioCtx.currentTime + 0.05;
+          schedulerTimer = setInterval(scheduler, LOOKAHEAD_MS);
+        }
+      }
+
+      function stopScheduler() {
+        if (schedulerTimer) {
+          clearInterval(schedulerTimer);
+          schedulerTimer = null;
+        }
+      }
+
       function scheduleStep(step, rawTime) {
         const track = TRACKS[state.trackKey];
-        // Subtle human swing on odd 16th notes
         const swingOffset = (step % 2 === 1) ? getSecondsPer16th() * (track.swing || 0) : 0;
         const time = rawTime + swingOffset;
 
-        // Count-in phase (4 beats before mission starts: 3, 2, 1, fill -> GO!)
-        if (state.mode === 'countin') {
-          if (step === 0 || step === 4 || step === 8) {
-            const countVal = 3 - (step / 4);
-            const words = { 3: 'Three', 2: 'Two', 1: 'One' };
-            playHat(time, false, 0.55);
-            playSoftPulse(time, false);
-            scheduleUI(time, () => {
-              setPhase('COUNT-IN', '');
-              timerDigits.textContent = countVal.toString();
-              statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
-              speak(words[countVal], 0.85);
-            });
-          } else if (step === 12 || step === 14 || step === 15) {
-            playClapSnare(time, step === 15 ? 0.9 : 0.55, true);
-            if (step === 12) {
-              scheduleUI(time, () => {
-                timerDigits.textContent = 'GO!';
-                statusMsg.textContent = 'スタート！ (Launch!)';
-                speak('Go!', 0.9);
-              });
-            }
-            if (step === 15) {
-              state.mode = 'running';
-              state.startTimeCtx = rawTime + getSecondsPer16th();
-              state.barCount = 0;
-              state.stepCounter = 0;
-              state.lastAnnouncedSec = -1;
-              playSoftPulse(state.startTimeCtx, true);
+        // ---------------------------------------------------------
+        // A. STANDBY LOUNGE MODE (Calm Space Ambient Groove)
+        // ---------------------------------------------------------
+        if (state.mode === 'standby') {
+          if (!state.loungeEnabled) return;
+          // Warm soft Rhodes chords on beat 1 (with lush reverb, no kick)
+          if (step === 0) {
+            const chordIdx = state.barCount % track.chords.length;
+            playElectricPianoChord(time, track.chords[chordIdx], getSecondsPer16th() * 14, 0.055);
+          }
+          // Very gentle shaker-like hi-hat pulse
+          if (step % 4 === 2) {
+            playHat(time, false, 0.22);
+          }
+          // Occasional dreamy space pluck
+          if ((step === 6 || step === 14) && track.pluck[step]) {
+            playWarmPluck(time, track.pluck[step], getSecondsPer16th() * 3.2, 0.055);
+          }
+          return;
+        }
+
+        // ---------------------------------------------------------
+        // B. 10-SECOND PRE-LAUNCH COUNTDOWN (Build-up to Drop!)
+        // ---------------------------------------------------------
+        if (state.mode === 'countdown') {
+          const elapsedCd = rawTime - state.countdownStartCtx;
+          const remCd = Math.max(0, COUNTDOWN_SEC - elapsedCd);
+          const buildIntensity = Math.min(1, elapsedCd / COUNTDOWN_SEC);
+
+          // Warm chords continue & brighten
+          if (state.stems.synth && (step === 0 || (remCd <= 6 && step === 8))) {
+            const chordIdx = state.barCount % track.chords.length;
+            playElectricPianoChord(time, track.chords[chordIdx], getSecondsPer16th() * 8, 0.068 + buildIntensity * 0.02);
+          }
+
+          // Bass enters gently from T-8s
+          if (state.stems.bass && remCd <= 8.2 && track.bass[step]) {
+            playWarmBass(time, track.bass[step], 420 + buildIntensity * 380, getSecondsPer16th() * 2.0);
+          }
+
+          // Hi-hat enters from T-8s
+          if (state.stems.perc && remCd <= 8.2 && track.hat[step]) {
+            playHat(time, step % 4 === 2, track.hat[step] * (0.4 + buildIntensity * 0.45));
+          }
+
+          // Snare roll build-up during final 5 seconds before launch!
+          if (state.stems.perc && remCd <= 5.05) {
+            if (remCd <= 2.05) {
+              // 16th-note crescendo roll
+              playClapSnare(time, 0.35 + (1 - remCd / 2.05) * 0.55, true);
+            } else if (step % 2 === 0) {
+              // 8th-note anticipation roll
+              playClapSnare(time, 0.32 + (1 - remCd / 5.05) * 0.35, true);
             }
           }
           return;
         }
 
+        // ---------------------------------------------------------
+        // C. MISSION RUNNING MODE (Full Dance Beat)
+        // ---------------------------------------------------------
         if (state.mode !== 'running') return;
 
         const elapsedAtNote = rawTime - state.startTimeCtx;
@@ -1481,7 +1708,7 @@
           playKick(time, track.kick[step] * (isFinal5 ? 1.08 : 1.0));
         }
 
-        // Percussion (Clap/Snare + Groovy Hi-Hat + Final 5s Build-up)
+        // Percussion
         if (state.stems.perc) {
           if (isFinal2) {
             playClapSnare(time, 0.42 + (step % 4) * 0.14, true);
@@ -1535,12 +1762,14 @@
       function scheduleUI(audioTime, fn) {
         const delayMs = Math.max(0, (audioTime - audioCtx.currentTime) * 1000);
         setTimeout(() => {
-          if (state.mode === 'running' || state.mode === 'countin') fn();
+          if (state.mode === 'running' || state.mode === 'countdown') fn();
         }, delayMs);
       }
 
       function scheduler() {
-        if (!audioCtx || (state.mode !== 'running' && state.mode !== 'countin')) return;
+        if (!audioCtx) return;
+        if (state.mode === 'done') return;
+        if (state.mode === 'standby' && !state.loungeEnabled) return;
 
         while (state.nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
           scheduleStep(state.current16th, state.nextNoteTime);
@@ -1553,70 +1782,94 @@
       }
 
       // =========================================================
-      // 6. Mission Control (Start / Stop / Complete)
+      // 6. Mission Control (Lounge / 10s Countdown / Mission / Done)
       // =========================================================
-      function startMission() {
-        ensureAudio();
-        if (state.mode === 'running' || state.mode === 'countin') {
-          stopMission(false);
-          return;
-        }
+      function enterStandby(resetDisplay = true) {
+        clearTimeout(state.autoLoungeTimer);
+        state.mode = 'standby';
 
-        state.stepCounter = 0;
-        state.beatCounter = 0;
-        state.current16th = 0;
-        state.barCount = 0;
-        state.lastAnnouncedSec = -1;
-        stepCountEl.textContent = '0 STEPS';
-
-        if (state.durationSec === 0) {
-          // Endless DJ Mode (start immediately without count-in)
-          state.mode = 'running';
-          state.startTimeCtx = audioCtx.currentTime + 0.05;
-          state.nextNoteTime = state.startTimeCtx;
-          setPhase('ENDLESS DJ', '');
-          statusMsg.textContent = 'エンドレスDJモード再生中！自由に操作できます';
-        } else {
-          // Timed Mission with 4-beat count-in
-          state.mode = 'countin';
-          state.nextNoteTime = audioCtx.currentTime + 0.08;
-          setPhase('COUNT-IN', '');
-          statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
-        }
-
-        startBtn.textContent = '⏸ STOP MISSION';
-        startBtn.classList.add('running');
-        timerDigits.classList.remove('warn', 'done');
-
-        clearInterval(schedulerTimer);
-        schedulerTimer = setInterval(scheduler, LOOKAHEAD_MS);
-      }
-
-      function stopMission(resetDisplay = true) {
-        state.mode = 'idle';
-        clearInterval(schedulerTimer);
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-        }
         startBtn.textContent = state.durationSec > 0 ? `▶ START ${state.durationSec}s MISSION` : '▶ START DJ PLAY';
         startBtn.classList.remove('running');
         footL.classList.remove('active-l');
         footR.classList.remove('active-r');
 
         if (resetDisplay) {
-          setPhase('STANDBY', '');
+          setPhase(state.loungeEnabled && audioCtx ? 'LOUNGE STANDBY' : 'STANDBY', '');
           timerDigits.classList.remove('warn', 'done');
           timerDigits.textContent = state.durationSec > 0 ? state.durationSec.toFixed(2) : '∞';
-          statusMsg.textContent = '目を閉じて、リズムに合わせてその場で足踏み！';
+          statusMsg.textContent = 'STARTを押すと10秒前カウントダウンが始まります';
           stepCountEl.textContent = '0 STEPS';
         }
+
+        if (audioCtx && state.loungeEnabled) {
+          ensureSchedulerRunning();
+        } else {
+          stopScheduler();
+        }
+      }
+
+      function startMission() {
+        ensureAudio();
+        clearTimeout(state.autoLoungeTimer);
+
+        if (state.mode === 'running' || state.mode === 'countdown') {
+          stopMission(true);
+          return;
+        }
+
+        state.stepCounter = 0;
+        state.beatCounter = 0;
+        state.lastAnnouncedSec = -1;
+        state.lastCountdownSec = COUNTDOWN_SEC + 1;
+        stepCountEl.textContent = '0 STEPS';
+
+        if (state.durationSec === 0) {
+          // Endless DJ Mode starts immediately
+          state.mode = 'running';
+          state.startTimeCtx = audioCtx.currentTime + 0.05;
+          setPhase('ENDLESS DJ', '');
+          statusMsg.textContent = 'エンドレスDJモード再生中！自由に操作できます';
+        } else {
+          // 10-Second Pre-Launch Countdown!
+          state.mode = 'countdown';
+          state.countdownStartCtx = audioCtx.currentTime;
+          setPhase('T-MINUS 10s', '');
+          timerDigits.textContent = '10';
+          statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
+        }
+
+        startBtn.textContent = '⏹ CANCEL / STOP';
+        startBtn.classList.add('running');
+        timerDigits.classList.remove('warn', 'done');
+
+        ensureSchedulerRunning();
+      }
+
+      function launchMainMission() {
+        state.mode = 'running';
+        state.startTimeCtx = audioCtx.currentTime;
+        state.lastAnnouncedSec = -1;
+        state.beatCounter = 0;
+        state.stepCounter = 0;
+        playSoftPulse(audioCtx.currentTime, true);
+        speak('Go!', 0.9, true);
+        setPhase('LAUNCH!', '');
+        timerDigits.classList.remove('warn');
+        statusMsg.textContent = 'スタート！ビートに合わせて足踏み！';
+      }
+
+      function stopMission(resetDisplay = true) {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        enterStandby(resetDisplay);
       }
 
       function completeMission() {
         state.mode = 'done';
-        clearInterval(schedulerTimer);
+        stopScheduler();
         playFinishFanfare();
-        speak('Stop. Mission complete. Open your eyes.', 0.84);
+        speak('Stop. Mission complete. Open your eyes.', 0.84, true);
 
         setPhase('MISSION COMPLETE!', 'done');
         timerDigits.textContent = '0.00';
@@ -1628,6 +1881,15 @@
         startBtn.classList.remove('running');
         footL.classList.remove('active-l');
         footR.classList.remove('active-r');
+
+        // Smoothly resume calm standby lounge BGM after 5.5 seconds of quiet reflection
+        clearTimeout(state.autoLoungeTimer);
+        state.autoLoungeTimer = setTimeout(() => {
+          if (state.mode === 'done' && state.loungeEnabled) {
+            state.mode = 'standby';
+            ensureSchedulerRunning();
+          }
+        }, 5500);
       }
 
       function setPhase(text, cls) {
@@ -1638,6 +1900,11 @@
       // =========================================================
       // 7. Canvas Visualizer & Timer Loop
       // =========================================================
+      const COUNT_WORDS = {
+        10: 'Ten', 9: 'Nine', 8: 'Eight', 7: 'Seven', 6: 'Six',
+        5: 'Five', 4: 'Four', 3: 'Three', 2: 'Two', 1: 'One'
+      };
+
       const canvas = document.getElementById('visualizer');
       const ctx = canvas.getContext('2d');
       let freqData = new Uint8Array(128);
@@ -1658,8 +1925,35 @@
         const h = canvas.height / window.devicePixelRatio;
         ctx.clearRect(0, 0, w, h);
 
-        // Update mission timer
         let progressRatio = 1;
+
+        // 1) 10-Second Pre-Launch Countdown Loop
+        if (state.mode === 'countdown' && audioCtx) {
+          const elapsedCd = audioCtx.currentTime - state.countdownStartCtx;
+          const remCd = Math.max(0, COUNTDOWN_SEC - elapsedCd);
+          progressRatio = remCd / COUNTDOWN_SEC;
+
+          if (remCd <= 0) {
+            launchMainMission();
+          } else {
+            const secCeil = Math.ceil(remCd);
+            timerDigits.textContent = `T-${secCeil}`;
+            if (secCeil <= 3) {
+              setPhase('GET READY!', 'warn');
+              timerDigits.classList.add('warn');
+            } else {
+              setPhase('COUNTDOWN', '');
+            }
+            if (secCeil !== state.lastCountdownSec && secCeil >= 1 && secCeil <= 10) {
+              state.lastCountdownSec = secCeil;
+              state.beatPulse = 0.85;
+              playSoftPulse(audioCtx.currentTime, secCeil <= 3);
+              speak(COUNT_WORDS[secCeil], 0.88, false);
+            }
+          }
+        }
+
+        // 2) Main 30s Mission Timer Loop
         if (state.mode === 'running' && audioCtx) {
           const elapsed = audioCtx.currentTime - state.startTimeCtx;
           if (elapsed >= 0) {
@@ -1668,7 +1962,6 @@
               progressRatio = rem / state.durationSec;
               timerDigits.textContent = rem.toFixed(2);
 
-              // Phase updates & voice callouts
               const remCeil = Math.ceil(rem);
               if (rem <= 0) {
                 completeMission();
@@ -1678,16 +1971,15 @@
                 statusMsg.textContent = 'ラストスパート！そのままキープ！';
                 if (remCeil !== state.lastAnnouncedSec && remCeil <= 5 && remCeil >= 1) {
                   state.lastAnnouncedSec = remCeil;
-                  const countWords = { 5: 'Five', 4: 'Four', 3: 'Three', 2: 'Two', 1: 'One' };
                   playSoftPulse(audioCtx.currentTime, remCeil === 1);
-                  speak(countWords[remCeil], 0.86);
+                  speak(COUNT_WORDS[remCeil], 0.88, false);
                 }
               } else if (rem <= 10.2 && state.durationSec >= 30) {
                 setPhase('BOOST PHASE', '');
                 statusMsg.textContent = 'あと10秒！リズムをキープしよう！';
                 if (state.lastAnnouncedSec !== 10) {
                   state.lastAnnouncedSec = 10;
-                  speak('Ten seconds left.', 0.85);
+                  speak('Ten seconds left.', 0.86, true);
                 }
               } else if (elapsed > state.durationSec * 0.33) {
                 setPhase('ORBIT CRUISE', '');
@@ -1773,6 +2065,7 @@
       const volSlider = document.getElementById('volSlider');
       const volVal = document.getElementById('volVal');
       const voiceToggle = document.getElementById('voiceToggle');
+      const loungeToggle = document.getElementById('loungeToggle');
 
       function updateDeckInfo() {
         const estSteps = state.durationSec > 0 ? Math.round((state.bpm / 60) * state.durationSec) : null;
@@ -1783,6 +2076,34 @@
 
       startBtn.addEventListener('click', startMission);
       resetBtn.addEventListener('click', () => stopMission(true));
+
+      // Start calm standby lounge BGM on first user click anywhere (browser autoplay policy)
+      document.addEventListener('pointerdown', (e) => {
+        if (!audioCtx && state.loungeEnabled && e.target !== startBtn && !startBtn.contains(e.target) && e.target !== loungeToggle) {
+          ensureAudio();
+          if (state.mode === 'standby') {
+            setPhase('LOUNGE STANDBY', '');
+            ensureSchedulerRunning();
+          }
+        }
+      }, { once: true });
+
+      // Lounge standby BGM toggle
+      loungeToggle.addEventListener('click', () => {
+        ensureAudio();
+        state.loungeEnabled = !state.loungeEnabled;
+        loungeToggle.classList.toggle('on', state.loungeEnabled);
+        loungeToggle.textContent = state.loungeEnabled ? '🌌 待機BGM: ON' : '🔇 待機BGM: OFF';
+        if (state.mode === 'standby') {
+          if (state.loungeEnabled) {
+            setPhase('LOUNGE STANDBY', '');
+            ensureSchedulerRunning();
+          } else {
+            setPhase('STANDBY', '');
+            stopScheduler();
+          }
+        }
+      });
 
       // Duration selector
       document.querySelectorAll('.pill-btn').forEach((btn) => {
