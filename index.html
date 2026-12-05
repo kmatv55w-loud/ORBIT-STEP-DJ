@@ -41,7 +41,7 @@
 
     .app {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1280px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -145,17 +145,57 @@
       background: rgba(0, 255, 157, 0.1);
     }
 
-    /* Main Grid */
+    /* Main Layout: Hero MISSION DECK on top, DJ Console below */
     .main-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 14px;
     }
 
-    @media (max-width: 900px) {
-      .main-grid {
+    .deck-panel {
+      border-color: rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.14);
+    }
+
+    .console-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .console-grid {
         grid-template-columns: 1fr;
       }
+    }
+
+    /* Audience / Stage Focus Mode */
+    body.stage-focus .console-panel,
+    body.stage-focus .guide-bar {
+      display: none;
+    }
+
+    body.stage-focus .stage-wrap {
+      min-height: 62vh;
+    }
+
+    body.stage-focus .timer-digits {
+      font-size: clamp(6rem, 15vw, 10.5rem);
+    }
+
+    body.stage-focus .phase-badge {
+      font-size: 1.05rem;
+      padding: 6px 20px;
+    }
+
+    body.stage-focus .status-msg {
+      font-size: 1.25rem;
+    }
+
+    body.stage-focus .foot-pad {
+      width: 144px;
+      height: 56px;
+      font-size: 1.1rem;
     }
 
     .panel {
@@ -184,15 +224,16 @@
     .stage-wrap {
       position: relative;
       border-radius: 16px;
-      background: radial-gradient(circle at center, rgba(16, 30, 68, 0.9), rgba(5, 8, 20, 0.95));
-      border: 1px solid rgba(0, 240, 255, 0.22);
+      background: radial-gradient(circle at center, rgba(16, 30, 68, 0.92), rgba(5, 8, 20, 0.97));
+      border: 1px solid rgba(0, 240, 255, 0.32);
       overflow: hidden;
-      min-height: 310px;
+      min-height: 360px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 24px 18px;
+      transition: min-height 0.25s ease;
     }
 
     #visualizer {
@@ -200,7 +241,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      opacity: 0.9;
+      opacity: 0.92;
       pointer-events: none;
     }
 
@@ -210,31 +251,31 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       text-align: center;
     }
 
     .phase-badge {
-      padding: 4px 14px;
+      padding: 5px 18px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 800;
-      letter-spacing: 0.14em;
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid rgba(0, 240, 255, 0.45);
+      letter-spacing: 0.16em;
+      background: rgba(0, 240, 255, 0.16);
+      border: 1px solid rgba(0, 240, 255, 0.55);
       color: var(--cyan);
       transition: all 0.2s;
     }
 
     .phase-badge.warn {
-      background: rgba(255, 42, 133, 0.22);
+      background: rgba(255, 42, 133, 0.24);
       border-color: var(--magenta);
       color: #ff80b5;
       animation: pulseBadge 0.45s infinite alternate;
     }
 
     .phase-badge.done {
-      background: rgba(0, 255, 157, 0.2);
+      background: rgba(0, 255, 157, 0.22);
       border-color: var(--green);
       color: var(--green);
     }
@@ -245,30 +286,31 @@
     }
 
     .timer-digits {
-      font-size: clamp(3.4rem, 7vw, 5.2rem);
+      font-size: clamp(4.6rem, 9.5vw, 7.2rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
       line-height: 1;
-      text-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
-      transition: color 0.2s;
+      text-shadow: 0 0 34px rgba(0, 240, 255, 0.62);
+      transition: color 0.2s, font-size 0.2s;
     }
 
     .timer-digits.warn {
       color: var(--gold);
-      text-shadow: 0 0 32px rgba(255, 42, 133, 0.85);
+      text-shadow: 0 0 38px rgba(255, 42, 133, 0.9);
     }
 
     .timer-digits.done {
       color: var(--green);
-      text-shadow: 0 0 32px rgba(0, 255, 157, 0.75);
+      text-shadow: 0 0 38px rgba(0, 255, 157, 0.8);
     }
 
     .status-msg {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #d6e6ff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #e2eeff;
       min-height: 1.4em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
     }
 
     /* Step L / R Indicator */
@@ -277,48 +319,49 @@
       z-index: 2;
       display: flex;
       align-items: center;
-      gap: 24px;
-      margin-top: 10px;
+      gap: 28px;
+      margin-top: 14px;
     }
 
     .foot-pad {
-      width: 78px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(8, 14, 32, 0.72);
+      width: 112px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(8, 14, 32, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 0.8rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--muted);
       transition: transform 0.08s, background 0.08s, box-shadow 0.08s, color 0.08s;
     }
 
     .foot-pad.active-l {
-      background: rgba(0, 240, 255, 0.28);
+      background: rgba(0, 240, 255, 0.34);
       border-color: var(--cyan);
       color: #fff;
-      transform: scale(1.1);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+      transform: scale(1.12);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.75);
     }
 
     .foot-pad.active-r {
-      background: rgba(255, 42, 133, 0.28);
+      background: rgba(255, 42, 133, 0.34);
       border-color: var(--magenta);
       color: #fff;
-      transform: scale(1.1);
-      box-shadow: 0 0 18px rgba(255, 42, 133, 0.65);
+      transform: scale(1.12);
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.75);
     }
 
     .step-count {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 700;
-      min-width: 74px;
+      font-size: 0.95rem;
+      color: #cfe2ff;
+      font-weight: 800;
+      min-width: 96px;
       text-align: center;
+      letter-spacing: 0.06em;
     }
 
     /* Transport Buttons */
@@ -633,16 +676,17 @@
           <button class="pill-btn" data-duration="15">15秒練習</button>
           <button class="pill-btn" data-duration="0">∞ DJモード</button>
         </div>
+        <button id="stageToggle" class="toggle-btn">📺 ステージ拡大</button>
         <button id="loungeToggle" class="toggle-btn on">🌌 待機BGM: ON</button>
         <button id="voiceToggle" class="toggle-btn on">🗣️ Voice (EN): ON</button>
       </div>
     </header>
 
     <div class="main-grid">
-      <!-- Left: Mission Stage & Visualizer -->
-      <section class="panel">
+      <!-- Top Hero: Mission Stage & Visualizer -->
+      <section class="panel deck-panel">
         <div class="panel-title">
-          <span>MISSION DECK &amp; VISUALIZER</span>
+          <span>🚀 MISSION DECK &amp; VISUALIZER</span>
           <span id="deckInfo">BPM 120 / 約60歩</span>
         </div>
 
@@ -667,82 +711,90 @@
         </div>
       </section>
 
-      <!-- Right: DJ Console -->
-      <section class="panel">
-        <div class="panel-title">
-          <span>TRACK SELECT (BUILT-IN SYNTH)</span>
-          <span>4 GROOVES</span>
-        </div>
-
-        <div class="track-grid" id="trackGrid">
-          <button class="track-card active" data-track="house">
-            <div class="track-name"><span>🚀 Cosmic House</span><span class="track-bpm">120 BPM</span></div>
-            <div class="track-desc">王道四つ打ち。一番足踏みしやすい定番ビート</div>
-          </button>
-          <button class="track-card" data-track="techno">
-            <div class="track-name"><span>⚡ Zero-G Techno</span><span class="track-bpm">126 BPM</span></div>
-            <div class="track-desc">推進力のある宇宙テクノ＆ディープベース</div>
-          </button>
-          <button class="track-card" data-track="disco">
-            <div class="track-name"><span>🪩 Moon Disco</span><span class="track-bpm">116 BPM</span></div>
-            <div class="track-desc">キラキラシンセ＆軽快なクラップでノリノリ</div>
-          </button>
-          <button class="track-card" data-track="funk">
-            <div class="track-name"><span>🛸 Galaxy Funk</span><span class="track-bpm">108 BPM</span></div>
-            <div class="track-desc">少しゆったりめ。子どもでも合わせやすい</div>
-          </button>
-        </div>
-
-        <div class="panel-title" style="margin-top:4px;">
-          <span>DJ MIXER &amp; FILTER</span>
-          <span>LIVE CONTROL</span>
-        </div>
-
-        <div class="control-list">
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>TEMPO (BPM)</span>
-              <span id="bpmVal" class="slider-val">120 BPM</span>
+      <!-- Bottom: 3-Column DJ Console -->
+      <section class="panel console-panel">
+        <div class="console-grid">
+          <!-- Col 1: Track Select -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="panel-title">
+              <span>TRACK SELECT</span>
+              <span>4 GROOVES</span>
             </div>
-            <input id="bpmSlider" type="range" min="92" max="144" step="1" value="120" />
+            <div class="track-grid" id="trackGrid">
+              <button class="track-card active" data-track="house">
+                <div class="track-name"><span>🚀 Cosmic House</span><span class="track-bpm">120 BPM</span></div>
+                <div class="track-desc">王道四つ打ち。一番足踏みしやすい定番ビート</div>
+              </button>
+              <button class="track-card" data-track="techno">
+                <div class="track-name"><span>⚡ Zero-G Techno</span><span class="track-bpm">126 BPM</span></div>
+                <div class="track-desc">推進力のある宇宙テクノ＆ディープベース</div>
+              </button>
+              <button class="track-card" data-track="disco">
+                <div class="track-name"><span>🪩 Moon Disco</span><span class="track-bpm">116 BPM</span></div>
+                <div class="track-desc">キラキラシンセ＆軽快なクラップでノリノリ</div>
+              </button>
+              <button class="track-card" data-track="funk">
+                <div class="track-name"><span>🛸 Galaxy Funk</span><span class="track-bpm">108 BPM</span></div>
+                <div class="track-desc">少しゆったりめ。子どもでも合わせやすい</div>
+              </button>
+            </div>
           </div>
 
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>DJ FILTER (LPF ◀ CENTER ▶ HPF)</span>
-              <span id="filterVal" class="slider-val">FLAT</span>
+          <!-- Col 2: DJ Mixer & Stems -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="panel-title">
+              <span>DJ MIXER &amp; FILTER</span>
+              <span>LIVE CONTROL</span>
             </div>
-            <input id="filterSlider" type="range" min="-100" max="100" step="1" value="0" />
+            <div class="control-list">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>TEMPO (BPM)</span>
+                  <span id="bpmVal" class="slider-val">120 BPM</span>
+                </div>
+                <input id="bpmSlider" type="range" min="92" max="144" step="1" value="120" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>DJ FILTER (LPF ◀ CENTER ▶ HPF)</span>
+                  <span id="filterVal" class="slider-val">FLAT</span>
+                </div>
+                <input id="filterSlider" type="range" min="-100" max="100" step="1" value="0" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>MASTER VOLUME</span>
+                  <span id="volVal" class="slider-val">85%</span>
+                </div>
+                <input id="volSlider" type="range" min="0" max="100" step="1" value="85" />
+              </div>
+            </div>
+
+            <div class="stem-grid" id="stemGrid">
+              <button class="stem-btn" data-stem="kick">KICK</button>
+              <button class="stem-btn" data-stem="perc">PERC</button>
+              <button class="stem-btn" data-stem="bass">BASS</button>
+              <button class="stem-btn" data-stem="synth">SYNTH</button>
+            </div>
           </div>
 
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>MASTER VOLUME</span>
-              <span id="volVal" class="slider-val">85%</span>
+          <!-- Col 3: Hardware FX Pads -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="panel-title">
+              <span>SAMPLER FX PADS</span>
+              <span>KEY [1] - [6]</span>
             </div>
-            <input id="volSlider" type="range" min="0" max="100" step="1" value="85" />
+            <div class="pad-grid">
+              <button class="sfx-pad" data-sfx="airhorn"><span class="pad-icon">📢</span><span>AIR HORN</span><span class="key-hint">KEY 1</span></button>
+              <button class="sfx-pad" data-sfx="scratch"><span class="pad-icon">💿</span><span>SCRATCH</span><span class="key-hint">KEY 2</span></button>
+              <button class="sfx-pad" data-sfx="laser"><span class="pad-icon">🌌</span><span>WARP FX</span><span class="key-hint">KEY 3</span></button>
+              <button class="sfx-pad" data-sfx="roger"><span class="pad-icon">📡</span><span>NASA COMM</span><span class="key-hint">KEY 4</span></button>
+              <button class="sfx-pad" data-sfx="riser"><span class="pad-icon">🚀</span><span>RISER</span><span class="key-hint">KEY 5</span></button>
+              <button class="sfx-pad" data-sfx="cheer"><span class="pad-icon">👏</span><span>CHEER</span><span class="key-hint">KEY 6</span></button>
+            </div>
           </div>
-        </div>
-
-        <div class="stem-grid" id="stemGrid">
-          <button class="stem-btn" data-stem="kick">KICK</button>
-          <button class="stem-btn" data-stem="perc">PERC</button>
-          <button class="stem-btn" data-stem="bass">BASS</button>
-          <button class="stem-btn" data-stem="synth">SYNTH</button>
-        </div>
-
-        <div class="panel-title" style="margin-top:4px;">
-          <span>SAMPLER FX PADS</span>
-          <span>KEY [1] - [6]</span>
-        </div>
-
-        <div class="pad-grid">
-          <button class="sfx-pad" data-sfx="airhorn"><span class="pad-icon">📢</span><span>AIR HORN</span><span class="key-hint">KEY 1</span></button>
-          <button class="sfx-pad" data-sfx="scratch"><span class="pad-icon">💿</span><span>SCRATCH</span><span class="key-hint">KEY 2</span></button>
-          <button class="sfx-pad" data-sfx="laser"><span class="pad-icon">🌌</span><span>WARP FX</span><span class="key-hint">KEY 3</span></button>
-          <button class="sfx-pad" data-sfx="roger"><span class="pad-icon">📡</span><span>NASA COMM</span><span class="key-hint">KEY 4</span></button>
-          <button class="sfx-pad" data-sfx="riser"><span class="pad-icon">🚀</span><span>RISER</span><span class="key-hint">KEY 5</span></button>
-          <button class="sfx-pad" data-sfx="cheer"><span class="pad-icon">👏</span><span>CHEER</span><span class="key-hint">KEY 6</span></button>
         </div>
       </section>
     </div>
@@ -841,6 +893,7 @@
       // 2. State
       // =========================================================
       const COUNTDOWN_SEC = 10;
+      const VOICE_LEAD_SEC = 0.22; // Compensate SpeechSynthesis startup latency
       const state = {
         trackKey: 'house',
         bpm: 120,
@@ -854,6 +907,7 @@
         mode: 'standby', // 'standby' | 'countdown' | 'running' | 'done'
         countdownStartCtx: 0,
         lastCountdownSec: -1,
+        lastCountdownVoice: -1,
         startTimeCtx: 0,
         elapsedSec: 0,
         stepCounter: 0,
@@ -862,6 +916,7 @@
         current16th: 0,
         barCount: 0,
         lastAnnouncedSec: -1,
+        lastFinalVoice: -1,
         beatPulse: 0,
         autoLoungeTimer: null
       };
@@ -1578,10 +1633,10 @@
         window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
       }
 
-      function speak(text, rate = 0.88, interrupt = false) {
+      function speak(text, rate = 0.9, interrupt = false) {
         if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
         try {
-          if (interrupt && window.speechSynthesis.speaking) {
+          if (interrupt || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
           }
           const u = new SpeechSynthesisUtterance(text);
@@ -1820,7 +1875,9 @@
         state.stepCounter = 0;
         state.beatCounter = 0;
         state.lastAnnouncedSec = -1;
+        state.lastFinalVoice = -1;
         state.lastCountdownSec = COUNTDOWN_SEC + 1;
+        state.lastCountdownVoice = COUNTDOWN_SEC + 1;
         stepCountEl.textContent = '0 STEPS';
 
         if (state.durationSec === 0) {
@@ -1849,10 +1906,14 @@
         state.mode = 'running';
         state.startTimeCtx = audioCtx.currentTime;
         state.lastAnnouncedSec = -1;
+        state.lastFinalVoice = -1;
         state.beatCounter = 0;
         state.stepCounter = 0;
         playSoftPulse(audioCtx.currentTime, true);
-        speak('Go!', 0.9, true);
+        if (state.lastCountdownVoice !== 0) {
+          state.lastCountdownVoice = 0;
+          speak('Go!', 1.0, false);
+        }
         setPhase('LAUNCH!', '');
         timerDigits.classList.remove('warn');
         statusMsg.textContent = 'スタート！ビートに合わせて足踏み！';
@@ -1927,7 +1988,7 @@
 
         let progressRatio = 1;
 
-        // 1) 10-Second Pre-Launch Countdown Loop
+        // 1) 10-Second Pre-Launch Countdown Loop (with latency-compensated voice sync)
         if (state.mode === 'countdown' && audioCtx) {
           const elapsedCd = audioCtx.currentTime - state.countdownStartCtx;
           const remCd = Math.max(0, COUNTDOWN_SEC - elapsedCd);
@@ -1944,11 +2005,24 @@
             } else {
               setPhase('COUNTDOWN', '');
             }
+
+            // Visual & WebAudio pulse right on the exact second boundary
             if (secCeil !== state.lastCountdownSec && secCeil >= 1 && secCeil <= 10) {
               state.lastCountdownSec = secCeil;
               state.beatPulse = 0.85;
               playSoftPulse(audioCtx.currentTime, secCeil <= 3);
-              speak(COUNT_WORDS[secCeil], 0.88, false);
+            }
+
+            // Pre-trigger SpeechSynthesis slightly early to absorb OS TTS startup latency
+            const voiceTarget = Math.ceil(remCd - VOICE_LEAD_SEC);
+            if (voiceTarget !== state.lastCountdownVoice) {
+              if (voiceTarget >= 1 && voiceTarget <= 10) {
+                state.lastCountdownVoice = voiceTarget;
+                speak(COUNT_WORDS[voiceTarget], 0.98, false);
+              } else if (voiceTarget === 0 && remCd <= VOICE_LEAD_SEC) {
+                state.lastCountdownVoice = 0;
+                speak('Go!', 1.0, false);
+              }
             }
           }
         }
@@ -1965,14 +2039,20 @@
               const remCeil = Math.ceil(rem);
               if (rem <= 0) {
                 completeMission();
-              } else if (rem <= 5) {
-                setPhase('FINAL COUNTDOWN!', 'warn');
-                timerDigits.classList.add('warn');
-                statusMsg.textContent = 'ラストスパート！そのままキープ！';
-                if (remCeil !== state.lastAnnouncedSec && remCeil <= 5 && remCeil >= 1) {
-                  state.lastAnnouncedSec = remCeil;
-                  playSoftPulse(audioCtx.currentTime, remCeil === 1);
-                  speak(COUNT_WORDS[remCeil], 0.88, false);
+              } else if (rem <= 5 + VOICE_LEAD_SEC) {
+                if (rem <= 5) {
+                  setPhase('FINAL COUNTDOWN!', 'warn');
+                  timerDigits.classList.add('warn');
+                  statusMsg.textContent = 'ラストスパート！そのままキープ！';
+                  if (remCeil !== state.lastAnnouncedSec && remCeil <= 5 && remCeil >= 1) {
+                    state.lastAnnouncedSec = remCeil;
+                    playSoftPulse(audioCtx.currentTime, remCeil === 1);
+                  }
+                }
+                const finalVoiceTarget = Math.ceil(rem - VOICE_LEAD_SEC);
+                if (finalVoiceTarget !== state.lastFinalVoice && finalVoiceTarget >= 1 && finalVoiceTarget <= 5) {
+                  state.lastFinalVoice = finalVoiceTarget;
+                  speak(COUNT_WORDS[finalVoiceTarget], 0.98, false);
                 }
               } else if (rem <= 10.2 && state.durationSec >= 30) {
                 setPhase('BOOST PHASE', '');
@@ -2066,6 +2146,16 @@
       const volVal = document.getElementById('volVal');
       const voiceToggle = document.getElementById('voiceToggle');
       const loungeToggle = document.getElementById('loungeToggle');
+      const stageToggle = document.getElementById('stageToggle');
+
+      // Stage focus (Audience View) toggle
+      stageToggle.addEventListener('click', () => {
+        const isFocus = document.body.classList.toggle('stage-focus');
+        stageToggle.classList.toggle('on', isFocus);
+        stageToggle.textContent = isFocus ? '🎛️ DJパネルを表示' : '📺 ステージ拡大';
+        setTimeout(resizeCanvas, 50);
+        setTimeout(resizeCanvas, 280);
+      });
 
       function updateDeckInfo() {
         const estSteps = state.durationSec > 0 ? Math.round((state.bpm / 60) * state.durationSec) : null;
