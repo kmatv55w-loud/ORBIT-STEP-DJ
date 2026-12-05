@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIT STEP DJ | 30秒平衡感覚テスト用DJソフト</title>
+  <style>
+    :root {
+      --bg-dark: #070b18;
+      --bg-panel: rgba(14, 22, 46, 0.85);
+      --border: rgba(88, 166, 255, 0.25);
+      --cyan: #00f0ff;
+      --magenta: #ff2a85;
+      --gold: #ffd166;
+      --green: #00ff9d;
+      --text: #eef6ff;
+      --muted: #8fa6cb;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 15%, rgba(0, 240, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 82% 80%, rgba(255, 42, 133, 0.14), transparent 42%),
+        linear-gradient(160deg, #050814 0%, #0b132b 55%, #070b18 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #ffffff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: flex;
+      background: rgba(5, 10, 24, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(255, 42, 133, 0.25));
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.45);
+    }
+
+    .toggle-btn {
+      background: rgba(5, 10, 24, 0.8);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .toggle-btn.on {
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.45);
+      background: rgba(0, 255, 157, 0.1);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    /* Stage / Timer Area */
+    .stage-wrap {
+      position: relative;
+      border-radius: 16px;
+      background: radial-gradient(circle at center, rgba(16, 30, 68, 0.9), rgba(5, 8, 20, 0.95));
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      overflow: hidden;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    #visualizer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .timer-overlay {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .phase-badge {
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: var(--cyan);
+      transition: all 0.2s;
+    }
+
+    .phase-badge.warn {
+      background: rgba(255, 42, 133, 0.22);
+      border-color: var(--magenta);
+      color: #ff80b5;
+      animation: pulseBadge 0.45s infinite alternate;
+    }
+
+    .phase-badge.done {
+      background: rgba(0, 255, 157, 0.2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .timer-digits {
+      font-size: clamp(3.4rem, 7vw, 5.2rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      text-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
+      transition: color 0.2s;
+    }
+
+    .timer-digits.warn {
+      color: var(--gold);
+      text-shadow: 0 0 32px rgba(255, 42, 133, 0.85);
+    }
+
+    .timer-digits.done {
+      color: var(--green);
+      text-shadow: 0 0 32px rgba(0, 255, 157, 0.75);
+    }
+
+    .status-msg {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #d6e6ff;
+      min-height: 1.4em;
+    }
+
+    /* Step L / R Indicator */
+    .step-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 10px;
+    }
+
+    .foot-pad {
+      width: 78px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(8, 14, 32, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      transition: transform 0.08s, background 0.08s, box-shadow 0.08s, color 0.08s;
+    }
+
+    .foot-pad.active-l {
+      background: rgba(0, 240, 255, 0.28);
+      border-color: var(--cyan);
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+    }
+
+    .foot-pad.active-r {
+      background: rgba(255, 42, 133, 0.28);
+      border-color: var(--magenta);
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.65);
+    }
+
+    .step-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 74px;
+      text-align: center;
+    }
+
+    /* Transport Buttons */
+    .transport {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #050814;
+      background: linear-gradient(135deg, var(--cyan), #4dffb8);
+      box-shadow: 0 6px 24px rgba(0, 240, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #ff5e7e, var(--gold));
+      box-shadow: 0 6px 24px rgba(255, 42, 133, 0.35);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(10, 18, 38, 0.85);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(25, 38, 72, 0.9);
+    }
+
+    /* Track Selector */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .track-card {
+      background: rgba(7, 13, 30, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: var(--text);
+    }
+
+    .track-card:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+    }
+
+    .track-card.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(255, 42, 133, 0.14));
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+    }
+
+    .track-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .track-bpm {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .track-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Sliders */
+    .control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cdddf7;
+    }
+
+    .slider-val {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+      cursor: pointer;
+    }
+
+    /* Stem Mutes */
+    .stem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stem-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      background: rgba(0, 255, 157, 0.14);
+      color: var(--green);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .stem-btn.muted {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #677a99;
+      text-decoration: line-through;
+    }
+
+    /* SFX Pads */
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sfx-pad {
+      position: relative;
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      background: linear-gradient(160deg, rgba(255, 42, 133, 0.16), rgba(14, 22, 46, 0.9));
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, box-shadow 0.12s, border-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .sfx-pad span.key-hint {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sfx-pad:active,
+    .sfx-pad.hit {
+      transform: scale(0.95);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.55);
+      background: linear-gradient(160deg, rgba(255, 209, 102, 0.3), rgba(255, 42, 133, 0.25));
+    }
+
+    /* Footer guide */
+    .guide-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(7, 12, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .guide-bar b {
+      color: #d9e8ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">🎧</div>
+        <div>
+          <h1>ORBIT STEP DJ</h1>
+          <p>宇宙飛行士選抜試験・30秒平衡感覚（足踏み）ミッション用DJコンソール</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="pill-group" role="group" aria-label="モード切替">
+          <button class="pill-btn active" data-duration="30">30秒テスト</button>
+          <button class="pill-btn" data-duration="15">15秒練習</button>
+          <button class="pill-btn" data-duration="0">∞ DJモード</button>
+        </div>
+        <button id="voiceToggle" class="toggle-btn on">🗣️ 音声ガイド: ON</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left: Mission Stage & Visualizer -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>MISSION DECK &amp; VISUALIZER</span>
+          <span id="deckInfo">BPM 120 / 約60歩</span>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="visualizer"></canvas>
+          <div class="timer-overlay">
+            <div id="phaseBadge" class="phase-badge">STANDBY</div>
+            <div id="timerDigits" class="timer-digits">30.00</div>
+            <div id="statusMsg" class="status-msg">目を閉じて、リズムに合わせてその場で足踏み！</div>
+          </div>
+
+          <div class="step-row">
+            <div id="footL" class="foot-pad">👟 L (左)</div>
+            <div id="stepCount" class="step-count">0 STEPS</div>
+            <div id="footR" class="foot-pad">R (右) 👟</div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button id="startBtn" class="btn-primary">▶ START 30s MISSION</button>
+          <button id="resetBtn" class="btn-secondary">⏹ STOP / RESET</button>
+        </div>
+      </section>
+
+      <!-- Right: DJ Console -->
+      <section class="panel">
+        <div class="panel-title">
+          <span>TRACK SELECT (BUILT-IN SYNTH)</span>
+          <span>4 GROOVES</span>
+        </div>
+
+        <div class="track-grid" id="trackGrid">
+          <button class="track-card active" data-track="house">
+            <div class="track-name"><span>🚀 Cosmic House</span><span class="track-bpm">120 BPM</span></div>
+            <div class="track-desc">王道四つ打ち。一番足踏みしやすい定番ビート</div>
+          </button>
+          <button class="track-card" data-track="techno">
+            <div class="track-name"><span>⚡ Zero-G Techno</span><span class="track-bpm">128 BPM</span></div>
+            <div class="track-desc">推進力のある宇宙テクノ＆アシッドベース</div>
+          </button>
+          <button class="track-card" data-track="disco">
+            <div class="track-name"><span>🪩 Moon Disco</span><span class="track-bpm">116 BPM</span></div>
+            <div class="track-desc">キラキラシンセ＆軽快なクラップでノリノリ</div>
+          </button>
+          <button class="track-card" data-track="funk">
+            <div class="track-name"><span>🛸 Galaxy Funk</span><span class="track-bpm">108 BPM</span></div>
+            <div class="track-desc">少しゆったりめ。子どもでも合わせやすい</div>
+          </button>
+        </div>
+
+        <div class="panel-title" style="margin-top:4px;">
+          <span>DJ MIXER &amp; FILTER</span>
+          <span>LIVE CONTROL</span>
+        </div>
+
+        <div class="control-list">
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>TEMPO (BPM)</span>
+              <span id="bpmVal" class="slider-val">120 BPM</span>
+            </div>
+            <input id="bpmSlider" type="range" min="92" max="144" step="1" value="120" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>DJ FILTER (LPF ◀ CENTER ▶ HPF)</span>
+              <span id="filterVal" class="slider-val">FLAT</span>
+            </div>
+            <input id="filterSlider" type="range" min="-100" max="100" step="1" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>MASTER VOLUME</span>
+              <span id="volVal" class="slider-val">85%</span>
+            </div>
+            <input id="volSlider" type="range" min="0" max="100" step="1" value="85" />
+          </div>
+        </div>
+
+        <div class="stem-grid" id="stemGrid">
+          <button class="stem-btn" data-stem="kick">KICK</button>
+          <button class="stem-btn" data-stem="perc">PERC</button>
+          <button class="stem-btn" data-stem="bass">BASS</button>
+          <button class="stem-btn" data-stem="synth">SYNTH</button>
+        </div>
+
+        <div class="panel-title" style="margin-top:4px;">
+          <span>SAMPLER FX PADS</span>
+          <span>KEY [1] - [6]</span>
+        </div>
+
+        <div class="pad-grid">
+          <button class="sfx-pad" data-sfx="airhorn">📢 AIR HORN<span class="key-hint">Key 1</span></button>
+          <button class="sfx-pad" data-sfx="scratch">💿 SCRATCH<span class="key-hint">Key 2</span></button>
+          <button class="sfx-pad" data-sfx="laser">🔫 LASER<span class="key-hint">Key 3</span></button>
+          <button class="sfx-pad" data-sfx="roger">📡 ROGER!<span class="key-hint">Key 4</span></button>
+          <button class="sfx-pad" data-sfx="riser">🚀 RISER<span class="key-hint">Key 5</span></button>
+          <button class="sfx-pad" data-sfx="cheer">👏 YEAH!<span class="key-hint">Key 6</span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="guide-bar">
+      <span>💡 <b>あそびかた：</b>スタート位置に立って目を閉じ、ビートに合わせて30秒間その場で足踏み！終了後にどれだけズレたか確認しよう。</span>
+      <span>⌨️ <b>ショートカット：</b> [Space] スタート/ストップ ・ [1〜6] DJ効果音</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. Track Presets (16-step patterns, 1 bar = 4 beats)
+      // =========================================================
+      const TRACKS = {
+        house: {
+          name: 'Cosmic House',
+          bpm: 120,
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
+          // MIDI notes
+          bass:  [45,0,0,45, 0,0,48,0, 43,0,0,43, 0,0,40,43],
+          arp:   [69,72,76,81, 76,72,69,72, 67,71,74,79, 74,71,67,71],
+          chord: [[57,60,64], [55,59,62]],
+          bassWave: 'sawtooth',
+          synthWave: 'triangle'
+        },
+        techno: {
+          name: 'Zero-G Techno',
+          bpm: 128,
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,1],
+          bass:  [38,38,0,38, 41,0,38,0, 43,38,0,45, 0,41,38,0],
+          arp:   [62,0,69,62, 74,0,69,65, 62,0,72,69, 77,74,69,65],
+          chord: [[50,53,57], [48,52,55]],
+          bassWave: 'sawtooth',
+          synthWave: 'sawtooth'
+        },
+        disco: {
+          name: 'Moon Disco',
+          bpm: 116,
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+          bass:  [48,0,60,0, 48,0,60,48, 45,0,57,0, 43,0,55,47],
+          arp:   [72,76,79,84, 79,76,72,76, 69,72,76,81, 79,76,74,71],
+          chord: [[60,64,67,71], [57,60,64,67]],
+          bassWave: 'triangle',
+          synthWave: 'sine'
+        },
+        funk: {
+          name: 'Galaxy Funk',
+          bpm: 108,
+          kick:  [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [1,1,1,0, 1,0,1,1, 1,1,1,0, 1,0,1,0],
+          bass:  [40,0,0,43, 45,0,47,0, 40,0,43,0, 45,43,40,38],
+          arp:   [64,0,67,71, 0,74,71,67, 64,0,67,71, 76,74,71,67],
+          chord: [[52,55,59,62], [50,55,57,60]],
+          bassWave: 'square',
+          synthWave: 'triangle'
+        }
+      };
+
+      // =========================================================
+      // 2. State
+      // =========================================================
+      const state = {
+        trackKey: 'house',
+        bpm: 120,
+        durationSec: 30, // 30, 15, or 0 (endless)
+        voiceEnabled: true,
+        filterAmount: 0, // -100..100
+        masterVolume: 0.85,
+        stems: { kick: true, perc: true, bass: true, synth: true },
+
+        mode: 'idle', // 'idle' | 'countin' | 'running' | 'done'
+        startTimeCtx: 0,
+        elapsedSec: 0,
+        stepCounter: 0,
+        beatCounter: 0,
+        nextNoteTime: 0,
+        current16th: 0,
+        barCount: 0,
+        lastAnnouncedSec: -1,
+        beatPulse: 0,
+        footSide: 0 // 0=L, 1=R
+      };
+
+      // =========================================================
+      // 3. Web Audio Engine
+      // =========================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let djFilter = null;
+      let compressor = null;
+      let analyser = null;
+      let noiseBuffer = null;
+      let schedulerTimer = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          djFilter = audioCtx.createBiquadFilter();
+          djFilter.type = 'allpass';
+          djFilter.frequency.value = 1000;
+          djFilter.Q.value = 1.2;
+
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -10;
+          compressor.knee.value = 16;
+          compressor.ratio.value = 6;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.15;
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.masterVolume;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.82;
+
+          djFilter.connect(compressor);
+          compressor.connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          // Pre-generate white noise buffer for snare, hi-hat, scratch, cheer
+          const len = audioCtx.sampleRate * 2;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          applyDJFilter();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function applyDJFilter() {
+        if (!djFilter || !audioCtx) return;
+        const v = state.filterAmount; // -100..100
+        const now = audioCtx.currentTime;
+        if (Math.abs(v) < 4) {
+          djFilter.type = 'allpass';
+          djFilter.Q.setTargetAtTime(0.7, now, 0.02);
+        } else if (v < 0) {
+          // Low-pass sweep: 14000Hz -> 220Hz
+          const t = (100 + v) / 100; // 0..1
+          const freq = 220 * Math.pow(64, t);
+          djFilter.type = 'lowpass';
+          djFilter.frequency.setTargetAtTime(freq, now, 0.02);
+          djFilter.Q.setTargetAtTime(3.2, now, 0.02);
+        } else {
+          // High-pass sweep: 80Hz -> 4200Hz
+          const t = v / 100;
+          const freq = 80 * Math.pow(52, t);
+          djFilter.type = 'highpass';
+          djFilter.frequency.setTargetAtTime(freq, now, 0.02);
+          djFilter.Q.setTargetAtTime(2.6, now, 0.02);
+        }
+      }
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      // --- Drum & Synth Voices ---
+      function playKick(time, accent = 1) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+
+        gain.gain.setValueAtTime(0.95 * accent, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+
+        osc.connect(gain);
+        gain.connect(djFilter);
+        osc.start(time);
+        osc.stop(time + 0.34);
+      }
+
+      function playSnare(time, accent = 1) {
+        // Noise burst
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.value = 1800;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.45 * accent, time);
+        nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(djFilter);
+        noise.start(time);
+        noise.stop(time + 0.2);
+
+        // Body tone
+        const osc = audioCtx.createOscillator();
+        const oGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, time);
+        osc.frequency.exponentialRampToValueAtTime(110, time + 0.08);
+        oGain.gain.setValueAtTime(0.32 * accent, time);
+        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        osc.connect(oGain);
+        oGain.connect(djFilter);
+        osc.start(time);
+        osc.stop(time + 0.13);
+      }
+
+      function playHat(time, open = false, accent = 1) {
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 7200;
+        const gain = audioCtx.createGain();
+        const dur = open ? 0.18 : 0.055;
+        gain.gain.setValueAtTime(0.22 * accent, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        noise.connect(hp);
+        hp.connect(gain);
+        gain.connect(djFilter);
+        noise.start(time);
+        noise.stop(time + dur + 0.01);
+      }
+
+      function playBass(time, midi, wave = 'sawtooth', dur = 0.2) {
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(midiToFreq(midi), time);
+
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(950, time);
+        flt.frequency.exponentialRampToValueAtTime(240, time + dur);
+        flt.Q.value = 4;
+
+        gain.gain.setValueAtTime(0.34, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(flt);
+        flt.connect(gain);
+        gain.connect(djFilter);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+      }
+
+      function playArp(time, midi, wave = 'triangle', dur = 0.16, vol = 0.16) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(midiToFreq(midi), time);
+        gain.gain.setValueAtTime(vol, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.connect(gain);
+        gain.connect(djFilter);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+      }
+
+      function playChordStab(time, notes, dur = 0.45) {
+        notes.forEach((m) => {
+          const osc = audioCtx.createOscillator();
+          const flt = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(midiToFreq(m), time);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(1900, time);
+          flt.frequency.exponentialRampToValueAtTime(550, time + dur);
+          gain.gain.setValueAtTime(0.065, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          osc.connect(flt);
+          flt.connect(gain);
+          gain.connect(djFilter);
+          osc.start(time);
+          osc.stop(time + dur + 0.02);
+        });
+      }
+
+      function playCountBeep(time, high = false) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(high ? 1320 : 660, time);
+        gain.gain.setValueAtTime(0.38, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + (high ? 0.3 : 0.14));
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.32);
+      }
+
+      function playFinishFanfare() {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        // Space chime arpeggio C5 -> E5 -> G5 -> C6
+        const notes = [72, 76, 79, 84];
+        notes.forEach((n, idx) => {
+          const t = now + idx * 0.085;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(midiToFreq(n), t);
+          gain.gain.setValueAtTime(0.32, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.68);
+        });
+      }
+
+      // --- DJ Sampler FX ---
+      function triggerSFX(type) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+
+        if (type === 'airhorn') {
+          // Classic DJ Airhorn (3 short blasts)
+          [0, 0.15, 0.30].forEach((offset, i) => {
+            const dur = i === 2 ? 0.55 : 0.12;
+            [440, 554.37, 659.25].forEach((f) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(f * 0.96, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(f * 1.03, now + offset + 0.04);
+              gain.gain.setValueAtTime(0.14, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+              osc.connect(gain);
+              gain.connect(masterGain);
+              osc.start(now + offset);
+              osc.stop(now + offset + dur + 0.02);
+            });
+          });
+        } else if (type === 'scratch') {
+          // Vinyl DJ Scratch
+          [0, 0.13].forEach((offset) => {
+            const osc = audioCtx.createOscillator();
+            const flt = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(1150, now + offset + 0.055);
+            osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.11);
+            flt.type = 'bandpass';
+            flt.frequency.value = 1400;
+            flt.Q.value = 3.5;
+            gain.gain.setValueAtTime(0.45, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+            osc.connect(flt);
+            flt.connect(gain);
+            gain.connect(masterGain);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.13);
+          });
+        } else if (type === 'laser') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(2100, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.28);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'roger') {
+          // Apollo Quindar tone (2525Hz -> 2475Hz)
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2525, now);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.setValueAtTime(0.28, now + 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'riser') {
+          const osc = audioCtx.createOscillator();
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const flt = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(1500, now + 1.1);
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(400, now);
+          flt.frequency.exponentialRampToValueAtTime(4500, now + 1.1);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.linearRampToValueAtTime(0.3, now + 1.0);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          osc.connect(gain);
+          noise.connect(flt);
+          flt.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          noise.start(now);
+          osc.stop(now + 1.18);
+          noise.stop(now + 1.18);
+        } else if (type === 'cheer') {
+          // Filtered noise burst simulating crowd cheer / clap
+          for (let i = 0; i < 4; i++) {
+            const t = now + i * 0.035;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1100 + i * 280;
+            bp.Q.value = 1.6;
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            noise.connect(bp);
+            bp.connect(g);
+            g.connect(masterGain);
+            noise.start(t);
+            noise.stop(t + 0.48);
+          }
+        }
+      }
+
+      // =========================================================
+      // 4. Voice Guide (Web Speech API)
+      // =========================================================
+      function speak(text) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ja-JP';
+          u.rate = 1.18;
+          u.pitch = 1.05;
+          u.volume = Math.min(1, state.masterVolume + 0.15);
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      // =========================================================
+      // 5. Lookahead Sequencer & Mission Engine
+      // =========================================================
+      const LOOKAHEAD_MS = 25;
+      const SCHEDULE_AHEAD_SEC = 0.12;
+      let countInStep = 0;
+
+      function getSecondsPer16th() {
+        return (60.0 / state.bpm) / 4.0;
+      }
+
+      function scheduleStep(step, time) {
+        const track = TRACKS[state.trackKey];
+
+        // Count-in phase (4 beats before mission starts: 3, 2, 1, fill -> GO!)
+        if (state.mode === 'countin') {
+          if (step === 0 || step === 4 || step === 8) {
+            const countVal = 3 - (step / 4);
+            playHat(time, false, 0.9);
+            playCountBeep(time, false);
+            scheduleUI(time, () => {
+              setPhase('COUNT-IN', '');
+              timerDigits.textContent = countVal.toString();
+              statusMsg.textContent = '目を閉じて準備してください…';
+              if (countVal === 3) speak('さん、にー、いち');
+            });
+          } else if (step === 12 || step === 14 || step === 15) {
+            // Short DJ snare fill on beat 4 leading into the drop!
+            playSnare(time, step === 15 ? 1.0 : 0.7);
+            if (step === 12) {
+              scheduleUI(time, () => {
+                timerDigits.textContent = 'GO!';
+                statusMsg.textContent = 'スタート！';
+                speak('スタート！');
+              });
+            }
+            if (step === 15) {
+              // Next step is 0 (bar 1 beat 1): mission starts right on the drop!
+              state.mode = 'running';
+              state.startTimeCtx = time + getSecondsPer16th();
+              state.barCount = 0;
+              state.stepCounter = 0;
+              state.lastAnnouncedSec = -1;
+              playCountBeep(state.startTimeCtx, true);
+            }
+          }
+          return;
+        }
+
+        if (state.mode !== 'running') return;
+
+        // Determine remaining time at this scheduled note
+        const elapsedAtNote = time - state.startTimeCtx;
+        if (elapsedAtNote < -0.02) return;
+
+        const isTimed = state.durationSec > 0;
+        const remaining = isTimed ? Math.max(0, state.durationSec - elapsedAtNote) : 999;
+
+        // If timed mission has ended at or before this note, stop scheduling beats
+        if (isTimed && elapsedAtNote >= state.durationSec) {
+          return;
+        }
+
+        // Dynamic arrangement based on progress
+        const progress = isTimed ? elapsedAtNote / state.durationSec : 0.5;
+        const isFinal5 = isTimed && remaining <= 5.05;
+        const isFinal2 = isTimed && remaining <= 2.05;
+
+        // Kick
+        if (state.stems.kick && track.kick[step]) {
+          playKick(time, isFinal5 ? 1.1 : 1.0);
+        }
+
+        // Percussion (Snare + Hi-Hat + Final 5s Build-up Snare Roll!)
+        if (state.stems.perc) {
+          if (isFinal2) {
+            // 16th-note build-up snare roll!
+            playSnare(time, 0.5 + (step % 4) * 0.14);
+          } else if (isFinal5 && step % 2 === 0) {
+            // 8th-note snare build-up
+            playSnare(time, 0.62);
+          } else if (track.snare[step]) {
+            playSnare(time, 0.9);
+          }
+
+          if (track.hat[step] || (progress > 0.6 && step % 2 === 0)) {
+            playHat(time, step % 4 === 2, 0.85);
+          }
+        }
+
+        // Bass
+        if (state.stems.bass && track.bass[step]) {
+          playBass(time, track.bass[step], track.bassWave, getSecondsPer16th() * 1.8);
+        }
+
+        // Synth (Arp enters after 25% progress or in endless mode; chords on beat 1)
+        if (state.stems.synth) {
+          if ((progress >= 0.25 || !isTimed) && track.arp[step]) {
+            const octaveBoost = isFinal5 ? 12 : 0;
+            playArp(time, track.arp[step] + octaveBoost, track.synthWave, getSecondsPer16th() * 1.4, isFinal5 ? 0.19 : 0.14);
+          }
+          if (step === 0 || step === 8) {
+            const chordIdx = (state.barCount % track.chord.length);
+            playChordStab(time, track.chord[chordIdx], getSecondsPer16th() * 5);
+          }
+        }
+
+        // Visual Beat & Footstep Sync (on quarter notes: step 0, 4, 8, 12)
+        if (step % 4 === 0) {
+          const isLeft = (state.beatCounter % 2 === 0);
+          state.beatCounter++;
+          scheduleUI(time, () => {
+            state.beatPulse = 1.0;
+            state.stepCounter++;
+            stepCountEl.textContent = `${state.stepCounter} STEPS`;
+            footL.classList.toggle('active-l', isLeft);
+            footR.classList.toggle('active-r', !isLeft);
+            setTimeout(() => {
+              footL.classList.remove('active-l');
+              footR.classList.remove('active-r');
+            }, Math.max(90, (60000 / state.bpm) * 0.45));
+          });
+        }
+      }
+
+      function scheduleUI(audioTime, fn) {
+        const delayMs = Math.max(0, (audioTime - audioCtx.currentTime) * 1000);
+        setTimeout(() => {
+          if (state.mode === 'running' || state.mode === 'countin') fn();
+        }, delayMs);
+      }
+
+      function scheduler() {
+        if (!audioCtx || (state.mode !== 'running' && state.mode !== 'countin')) return;
+
+        while (state.nextNoteTime < audioCtx.currentTime + SCHEDULE_AHEAD_SEC) {
+          scheduleStep(state.current16th, state.nextNoteTime);
+          state.nextNoteTime += getSecondsPer16th();
+          state.current16th = (state.current16th + 1) % 16;
+          if (state.current16th === 0) {
+            state.barCount++;
+          }
+        }
+      }
+
+      // =========================================================
+      // 6. Mission Control (Start / Stop / Complete)
+      // =========================================================
+      function startMission() {
+        ensureAudio();
+        if (state.mode === 'running' || state.mode === 'countin') {
+          stopMission(false);
+          return;
+        }
+
+        state.stepCounter = 0;
+        state.beatCounter = 0;
+        state.current16th = 0;
+        state.barCount = 0;
+        state.lastAnnouncedSec = -1;
+        stepCountEl.textContent = '0 STEPS';
+
+        if (state.durationSec === 0) {
+          // Endless DJ Mode (start immediately without count-in)
+          state.mode = 'running';
+          state.startTimeCtx = audioCtx.currentTime + 0.05;
+          state.nextNoteTime = state.startTimeCtx;
+          setPhase('ENDLESS DJ', '');
+          statusMsg.textContent = 'エンドレスDJモード再生中！自由に操作できます';
+        } else {
+          // Timed Mission with 4-beat count-in
+          state.mode = 'countin';
+          countInStep = 0;
+          state.nextNoteTime = audioCtx.currentTime + 0.08;
+          setPhase('COUNT-IN', '');
+          statusMsg.textContent = '目を閉じて準備してください…';
+        }
+
+        startBtn.textContent = '⏸ STOP MISSION';
+        startBtn.classList.add('running');
+        timerDigits.classList.remove('warn', 'done');
+
+        clearInterval(schedulerTimer);
+        schedulerTimer = setInterval(scheduler, LOOKAHEAD_MS);
+      }
+
+      function stopMission(resetDisplay = true) {
+        state.mode = 'idle';
+        clearInterval(schedulerTimer);
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+        startBtn.textContent = state.durationSec > 0 ? `▶ START ${state.durationSec}s MISSION` : '▶ START DJ PLAY';
+        startBtn.classList.remove('running');
+        footL.classList.remove('active-l');
+        footR.classList.remove('active-r');
+
+        if (resetDisplay) {
+          setPhase('STANDBY', '');
+          timerDigits.classList.remove('warn', 'done');
+          timerDigits.textContent = state.durationSec > 0 ? state.durationSec.toFixed(2) : '∞';
+          statusMsg.textContent = '目を閉じて、リズムに合わせてその場で足踏み！';
+          stepCountEl.textContent = '0 STEPS';
+        }
+      }
+
+      function completeMission() {
+        state.mode = 'done';
+        clearInterval(schedulerTimer);
+        playFinishFanfare();
+        speak('ストップ！終了です。目を開けて位置を確認してください！');
+
+        setPhase('MISSION COMPLETE!', 'done');
+        timerDigits.textContent = '0.00';
+        timerDigits.classList.remove('warn');
+        timerDigits.classList.add('done');
+        statusMsg.textContent = `ストップ！目を開けてズレを確認しよう（約 ${state.stepCounter} 歩）`;
+
+        startBtn.textContent = `▶ RETRY ${state.durationSec}s MISSION`;
+        startBtn.classList.remove('running');
+        footL.classList.remove('active-l');
+        footR.classList.remove('active-r');
+      }
+
+      function setPhase(text, cls) {
+        phaseBadge.textContent = text;
+        phaseBadge.className = 'phase-badge' + (cls ? ' ' + cls : '');
+      }
+
+      // =========================================================
+      // 7. Canvas Visualizer & Timer Loop
+      // =========================================================
+      const canvas = document.getElementById('visualizer');
+      const ctx = canvas.getContext('2d');
+      let freqData = new Uint8Array(128);
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function renderLoop() {
+        requestAnimationFrame(renderLoop);
+
+        const w = canvas.width / window.devicePixelRatio;
+        const h = canvas.height / window.devicePixelRatio;
+        ctx.clearRect(0, 0, w, h);
+
+        // Update mission timer
+        let progressRatio = 1;
+        if (state.mode === 'running' && audioCtx) {
+          const elapsed = audioCtx.currentTime - state.startTimeCtx;
+          if (elapsed >= 0) {
+            if (state.durationSec > 0) {
+              const rem = Math.max(0, state.durationSec - elapsed);
+              progressRatio = rem / state.durationSec;
+              timerDigits.textContent = rem.toFixed(2);
+
+              // Phase updates & voice callouts
+              const remCeil = Math.ceil(rem);
+              if (rem <= 0) {
+                completeMission();
+              } else if (rem <= 5) {
+                setPhase('FINAL COUNTDOWN!', 'warn');
+                timerDigits.classList.add('warn');
+                statusMsg.textContent = 'ラストスパート！そのままキープ！';
+                if (remCeil !== state.lastAnnouncedSec && remCeil <= 5 && remCeil >= 1) {
+                  state.lastAnnouncedSec = remCeil;
+                  playCountBeep(audioCtx.currentTime, remCeil === 1);
+                  speak(String(remCeil));
+                }
+              } else if (rem <= 10.2 && state.durationSec >= 30) {
+                setPhase('BOOST PHASE', '');
+                statusMsg.textContent = 'あと10秒！リズムをキープしよう！';
+                if (state.lastAnnouncedSec !== 10) {
+                  state.lastAnnouncedSec = 10;
+                  speak('あと10秒！');
+                }
+              } else if (elapsed > state.durationSec * 0.33) {
+                setPhase('ORBIT CRUISE', '');
+                statusMsg.textContent = 'いいペース！その場でリズムよく足踏み！';
+              } else {
+                setPhase('LAUNCH!', '');
+                statusMsg.textContent = 'スタート！ビートに合わせて足踏み！';
+              }
+            } else {
+              // Endless mode stopwatch
+              const mins = Math.floor(elapsed / 60);
+              const secs = (elapsed % 60).toFixed(1).padStart(4, '0');
+              timerDigits.textContent = `${mins}:${secs}`;
+              progressRatio = 1;
+            }
+          }
+        }
+
+        // Decay beat pulse
+        state.beatPulse *= 0.88;
+
+        // Draw background frequency bars
+        if (analyser) {
+          analyser.getByteFrequencyData(freqData);
+        } else {
+          freqData.fill(0);
+        }
+
+        const barCount = 48;
+        const barW = w / barCount;
+        for (let i = 0; i < barCount; i++) {
+          const val = (freqData[i] || 0) / 255;
+          const barH = Math.max(3, val * h * 0.42);
+          const hue = 185 + (i / barCount) * 140;
+          ctx.fillStyle = `hsla(${hue}, 100%, 60%, ${0.18 + val * 0.45})`;
+          ctx.fillRect(i * barW + 2, h - barH, barW - 4, barH);
+        }
+
+        // Draw circular progress ring in center
+        const cx = w / 2;
+        const cy = h / 2 - 12;
+        const radius = Math.min(w, h) * 0.37 + state.beatPulse * 6;
+
+        // Track ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Active arc
+        const startAngle = -Math.PI / 2;
+        const endAngle = startAngle + Math.PI * 2 * progressRatio;
+        const isWarn = state.mode === 'running' && state.durationSec > 0 && progressRatio <= (5 / state.durationSec);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.strokeStyle = state.mode === 'done' ? '#00ff9d' : (isWarn ? '#ff2a85' : '#00f0ff');
+        ctx.lineWidth = 8 + state.beatPulse * 3;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // =========================================================
+      // 8. UI Bindings
+      // =========================================================
+      const startBtn = document.getElementById('startBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const timerDigits = document.getElementById('timerDigits');
+      const statusMsg = document.getElementById('statusMsg');
+      const stepCountEl = document.getElementById('stepCount');
+      const footL = document.getElementById('footL');
+      const footR = document.getElementById('footR');
+      const deckInfo = document.getElementById('deckInfo');
+
+      const bpmSlider = document.getElementById('bpmSlider');
+      const bpmVal = document.getElementById('bpmVal');
+      const filterSlider = document.getElementById('filterSlider');
+      const filterVal = document.getElementById('filterVal');
+      const volSlider = document.getElementById('volSlider');
+      const volVal = document.getElementById('volVal');
+      const voiceToggle = document.getElementById('voiceToggle');
+
+      function updateDeckInfo() {
+        const estSteps = state.durationSec > 0 ? Math.round((state.bpm / 60) * state.durationSec) : null;
+        deckInfo.textContent = estSteps
+          ? `BPM ${state.bpm} / 約${estSteps}歩`
+          : `BPM ${state.bpm} / ENDLESS`;
+      }
+
+      startBtn.addEventListener('click', startMission);
+      resetBtn.addEventListener('click', () => stopMission(true));
+
+      // Duration selector
+      document.querySelectorAll('.pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.durationSec = Number(btn.dataset.duration);
+          stopMission(true);
+          updateDeckInfo();
+        });
+      });
+
+      // Voice toggle
+      voiceToggle.addEventListener('click', () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        voiceToggle.classList.toggle('on', state.voiceEnabled);
+        voiceToggle.textContent = state.voiceEnabled ? '🗣️ 音声ガイド: ON' : '🔇 音声ガイド: OFF';
+      });
+
+      // Track selector
+      document.querySelectorAll('.track-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.track-card').forEach((c) => c.classList.remove('active'));
+          card.classList.add('active');
+          const key = card.dataset.track;
+          state.trackKey = key;
+          state.bpm = TRACKS[key].bpm;
+          bpmSlider.value = state.bpm;
+          bpmVal.textContent = `${state.bpm} BPM`;
+          updateDeckInfo();
+        });
+      });
+
+      // BPM slider
+      bpmSlider.addEventListener('input', () => {
+        state.bpm = Number(bpmSlider.value);
+        bpmVal.textContent = `${state.bpm} BPM`;
+        updateDeckInfo();
+      });
+
+      // Filter slider
+      filterSlider.addEventListener('input', () => {
+        state.filterAmount = Number(filterSlider.value);
+        if (Math.abs(state.filterAmount) < 4) {
+          filterVal.textContent = 'FLAT';
+        } else if (state.filterAmount < 0) {
+          filterVal.textContent = `LPF ${state.filterAmount}%`;
+        } else {
+          filterVal.textContent = `HPF +${state.filterAmount}%`;
+        }
+        applyDJFilter();
+      });
+
+      // Double-click filter to reset
+      filterSlider.addEventListener('dblclick', () => {
+        filterSlider.value = 0;
+        state.filterAmount = 0;
+        filterVal.textContent = 'FLAT';
+        applyDJFilter();
+      });
+
+      // Master volume
+      volSlider.addEventListener('input', () => {
+        const pct = Number(volSlider.value);
+        state.masterVolume = pct / 100;
+        volVal.textContent = `${pct}%`;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(state.masterVolume, audioCtx.currentTime, 0.02);
+        }
+      });
+
+      // Stem mutes
+      document.querySelectorAll('.stem-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const stem = btn.dataset.stem;
+          state.stems[stem] = !state.stems[stem];
+          btn.classList.toggle('muted', !state.stems[stem]);
+        });
+      });
+
+      // SFX pads
+      const sfxPads = Array.from(document.querySelectorAll('.sfx-pad'));
+      function hitPad(pad) {
+        pad.classList.add('hit');
+        triggerSFX(pad.dataset.sfx);
+        setTimeout(() => pad.classList.remove('hit'), 150);
+      }
+      sfxPads.forEach((pad) => {
+        pad.addEventListener('pointerdown', () => hitPad(pad));
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          startMission();
+        } else if (e.key >= '1' && e.key <= '6') {
+          const idx = Number(e.key) - 1;
+          if (sfxPads[idx]) hitPad(sfxPads[idx]);
+        }
+      });
+
+      updateDeckInfo();
+      renderLoop();
+    })();
+  </script>
+</body>
+</html>
