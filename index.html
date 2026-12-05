@@ -569,7 +569,7 @@
           <button class="pill-btn" data-duration="15">15秒練習</button>
           <button class="pill-btn" data-duration="0">∞ DJモード</button>
         </div>
-        <button id="voiceToggle" class="toggle-btn on">🗣️ 音声ガイド: ON</button>
+        <button id="voiceToggle" class="toggle-btn on">🗣️ Voice (EN): ON</button>
       </div>
     </header>
 
@@ -615,8 +615,8 @@
             <div class="track-desc">王道四つ打ち。一番足踏みしやすい定番ビート</div>
           </button>
           <button class="track-card" data-track="techno">
-            <div class="track-name"><span>⚡ Zero-G Techno</span><span class="track-bpm">128 BPM</span></div>
-            <div class="track-desc">推進力のある宇宙テクノ＆アシッドベース</div>
+            <div class="track-name"><span>⚡ Zero-G Techno</span><span class="track-bpm">126 BPM</span></div>
+            <div class="track-desc">推進力のある宇宙テクノ＆ディープベース</div>
           </button>
           <button class="track-card" data-track="disco">
             <div class="track-name"><span>🪩 Moon Disco</span><span class="track-bpm">116 BPM</span></div>
@@ -691,57 +691,84 @@
   <script>
     (() => {
       // =========================================================
-      // 1. Track Presets (16-step patterns, 1 bar = 4 beats)
+      // 1. Track Presets (Warm, groovy 4-bar chord progressions)
       // =========================================================
       const TRACKS = {
         house: {
           name: 'Cosmic House',
           bpm: 120,
+          swing: 0.08,
           kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1],
-          // MIDI notes
-          bass:  [45,0,0,45, 0,0,48,0, 43,0,0,43, 0,0,40,43],
-          arp:   [69,72,76,81, 76,72,69,72, 67,71,74,79, 74,71,67,71],
-          chord: [[57,60,64], [55,59,62]],
-          bassWave: 'sawtooth',
-          synthWave: 'triangle'
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [0.3,0,0.9,0.2, 0.3,0,0.9,0.2, 0.3,0,0.9,0.2, 0.3,0,0.95,0.4],
+          bass:  [45,0,0,45, 0,0,48,0, 43,0,0,43, 0,0,40,0],
+          pluck: [0,0,69,0, 0,72,0,76, 0,0,74,0, 0,72,69,0],
+          // Am9 -> Fmaj7 -> G6 -> Em7
+          chords: [
+            [57,60,64,67,71],
+            [53,57,60,64,69],
+            [55,59,62,64,67],
+            [52,55,59,62,67]
+          ],
+          chordRhythm: [0, 6, 10],
+          bassTone: 720
         },
         techno: {
           name: 'Zero-G Techno',
-          bpm: 128,
-          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-          hat:   [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,1,1,1],
-          bass:  [38,38,0,38, 41,0,38,0, 43,38,0,45, 0,41,38,0],
-          arp:   [62,0,69,62, 74,0,69,65, 62,0,72,69, 77,74,69,65],
-          chord: [[50,53,57], [48,52,55]],
-          bassWave: 'sawtooth',
-          synthWave: 'sawtooth'
+          bpm: 126,
+          swing: 0.02,
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          clap:  [0,0,0,0, 0.9,0,0,0, 0,0,0,0, 0.95,0,0.35,0],
+          hat:   [0.25,0.2,0.9,0.25, 0.25,0.2,0.9,0.35, 0.25,0.2,0.9,0.25, 0.25,0.35,0.95,0.4],
+          bass:  [38,0,38,0, 0,38,41,0, 38,0,43,0, 0,41,38,0],
+          pluck: [62,0,0,69, 0,0,65,0, 62,0,72,0, 0,69,65,0],
+          // Dm9 -> Bbmaj7 -> C6 -> Am7
+          chords: [
+            [50,53,57,60,64],
+            [46,50,53,57,62],
+            [48,52,55,57,60],
+            [45,48,52,55,60]
+          ],
+          chordRhythm: [0, 8],
+          bassTone: 900
         },
         disco: {
           name: 'Moon Disco',
           bpm: 116,
+          swing: 0.12,
           kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [0.4,0,0.95,0.25, 0.4,0,0.95,0.25, 0.4,0,0.95,0.25, 0.4,0,0.95,0.35],
           bass:  [48,0,60,0, 48,0,60,48, 45,0,57,0, 43,0,55,47],
-          arp:   [72,76,79,84, 79,76,72,76, 69,72,76,81, 79,76,74,71],
-          chord: [[60,64,67,71], [57,60,64,67]],
-          bassWave: 'triangle',
-          synthWave: 'sine'
+          pluck: [0,72,0,76, 0,79,0,84, 0,79,0,76, 0,74,72,0],
+          // Cmaj9 -> Am9 -> Fmaj7 -> G9
+          chords: [
+            [60,64,67,71,74],
+            [57,60,64,67,71],
+            [53,57,60,64,69],
+            [55,59,62,65,69]
+          ],
+          chordRhythm: [0, 3, 6, 10, 14],
+          bassTone: 820
         },
         funk: {
           name: 'Galaxy Funk',
           bpm: 108,
-          kick:  [1,0,0,0, 0,0,1,0, 1,0,1,0, 0,0,0,0],
-          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
-          hat:   [1,1,1,0, 1,0,1,1, 1,1,1,0, 1,0,1,0],
-          bass:  [40,0,0,43, 45,0,47,0, 40,0,43,0, 45,43,40,38],
-          arp:   [64,0,67,71, 0,74,71,67, 64,0,67,71, 76,74,71,67],
-          chord: [[52,55,59,62], [50,55,57,60]],
-          bassWave: 'square',
-          synthWave: 'triangle'
+          swing: 0.16,
+          kick:  [1,0,0,0, 0,0,0.85,0, 1,0,0.75,0, 0,0,0,0],
+          clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0.3],
+          hat:   [0.5,0.2,0.85,0.2, 0.45,0.2,0.85,0.3, 0.5,0.2,0.85,0.2, 0.45,0.2,0.9,0.25],
+          bass:  [40,0,0,43, 45,0,47,0, 40,0,43,0, 45,0,43,38],
+          pluck: [0,0,67,0, 71,0,74,0, 0,0,67,0, 76,0,74,71],
+          // Em9 -> A13 -> Dmaj9 -> Bm7
+          chords: [
+            [52,55,59,62,66],
+            [55,57,61,64,66],
+            [50,54,57,61,64],
+            [47,50,54,57,62]
+          ],
+          chordRhythm: [0, 6, 11],
+          bassTone: 760
         }
       };
 
@@ -771,7 +798,7 @@
       };
 
       // =========================================================
-      // 3. Web Audio Engine
+      // 3. Web Audio Engine (Warm Club Synth + Reverb + Delay + Sidechain)
       // =========================================================
       let audioCtx = null;
       let masterGain = null;
@@ -779,43 +806,144 @@
       let compressor = null;
       let analyser = null;
       let noiseBuffer = null;
+      let pinkNoiseBuffer = null;
       let schedulerTimer = null;
+
+      // Mix & FX Buses
+      let drumBus = null;
+      let sidechainBus = null;
+      let reverbSend = null;
+      let delaySend = null;
+      let delayNode = null;
+
+      function makeSoftClipCurve(amount = 18) {
+        const samples = 44100;
+        const curve = new Float32Array(samples);
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = Math.tanh(x * (1 + amount / 40)) / Math.tanh(1 + amount / 40);
+        }
+        return curve;
+      }
+
+      function createImpulseResponse(ctx, duration = 1.9, decay = 2.6) {
+        const rate = ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const channelData = impulse.getChannelData(ch);
+          let last = 0;
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay);
+            // Slightly low-passed noise for warm, natural hall tail
+            const white = Math.random() * 2 - 1;
+            last = last * 0.6 + white * 0.4;
+            channelData[i] = last * env;
+          }
+        }
+        return impulse;
+      }
+
+      function updateDelayTime() {
+        if (!delayNode || !audioCtx) return;
+        // Dotted-eighth note delay synced to BPM
+        const dotted8th = (60 / state.bpm) * 0.75;
+        delayNode.delayTime.setTargetAtTime(dotted8th, audioCtx.currentTime, 0.04);
+      }
 
       function ensureAudio() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AC();
 
+          // Master DJ Filter
           djFilter = audioCtx.createBiquadFilter();
           djFilter.type = 'allpass';
           djFilter.frequency.value = 1000;
-          djFilter.Q.value = 1.2;
+          djFilter.Q.value = 1.1;
 
+          // Subtle analog warmth saturation
+          const warmth = audioCtx.createWaveShaper();
+          warmth.curve = makeSoftClipCurve(12);
+          warmth.oversample = '2x';
+
+          // Glue compressor
           compressor = audioCtx.createDynamicsCompressor();
-          compressor.threshold.value = -10;
-          compressor.knee.value = 16;
-          compressor.ratio.value = 6;
-          compressor.attack.value = 0.005;
-          compressor.release.value = 0.15;
+          compressor.threshold.value = -12;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4.5;
+          compressor.attack.value = 0.008;
+          compressor.release.value = 0.16;
 
           masterGain = audioCtx.createGain();
           masterGain.gain.value = state.masterVolume;
 
           analyser = audioCtx.createAnalyser();
           analyser.fftSize = 256;
-          analyser.smoothingTimeConstant = 0.82;
+          analyser.smoothingTimeConstant = 0.84;
 
-          djFilter.connect(compressor);
+          // Buses
+          drumBus = audioCtx.createGain();
+          drumBus.gain.value = 1.0;
+
+          sidechainBus = audioCtx.createGain();
+          sidechainBus.gain.value = 1.0;
+
+          // Stereo Hall Reverb Send
+          reverbSend = audioCtx.createGain();
+          reverbSend.gain.value = 0.34;
+          const convolver = audioCtx.createConvolver();
+          convolver.buffer = createImpulseResponse(audioCtx, 1.85, 2.7);
+          const revHP = audioCtx.createBiquadFilter();
+          revHP.type = 'highpass';
+          revHP.frequency.value = 240;
+          const revLP = audioCtx.createBiquadFilter();
+          revLP.type = 'lowpass';
+          revLP.frequency.value = 4600;
+          reverbSend.connect(convolver);
+          convolver.connect(revHP);
+          revHP.connect(revLP);
+          revLP.connect(djFilter);
+
+          // Tempo-synced Warm Delay Send
+          delaySend = audioCtx.createGain();
+          delaySend.gain.value = 0.28;
+          delayNode = audioCtx.createDelay(2.0);
+          const delayLP = audioCtx.createBiquadFilter();
+          delayLP.type = 'lowpass';
+          delayLP.frequency.value = 2100;
+          const delayFB = audioCtx.createGain();
+          delayFB.gain.value = 0.34;
+          delaySend.connect(delayNode);
+          delayNode.connect(delayLP);
+          delayLP.connect(delayFB);
+          delayFB.connect(delayNode);
+          delayLP.connect(djFilter);
+          updateDelayTime();
+
+          // Routing
+          drumBus.connect(djFilter);
+          sidechainBus.connect(djFilter);
+          djFilter.connect(warmth);
+          warmth.connect(compressor);
           compressor.connect(masterGain);
           masterGain.connect(analyser);
           analyser.connect(audioCtx.destination);
 
-          // Pre-generate white noise buffer for snare, hi-hat, scratch, cheer
+          // Noise Buffers (White + Warm Pink)
           const len = audioCtx.sampleRate * 2;
           noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
+          pinkNoiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const wData = noiseBuffer.getChannelData(0);
+          const pData = pinkNoiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
           for (let i = 0; i < len; i++) {
-            data[i] = Math.random() * 2 - 1;
+            const white = Math.random() * 2 - 1;
+            wData[i] = white;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            pData[i] = (b0 + b1 + b2 + white * 0.18) * 1.6;
           }
 
           applyDJFilter();
@@ -833,19 +961,17 @@
           djFilter.type = 'allpass';
           djFilter.Q.setTargetAtTime(0.7, now, 0.02);
         } else if (v < 0) {
-          // Low-pass sweep: 14000Hz -> 220Hz
-          const t = (100 + v) / 100; // 0..1
-          const freq = 220 * Math.pow(64, t);
+          const t = (100 + v) / 100;
+          const freq = 200 * Math.pow(70, t);
           djFilter.type = 'lowpass';
           djFilter.frequency.setTargetAtTime(freq, now, 0.02);
-          djFilter.Q.setTargetAtTime(3.2, now, 0.02);
+          djFilter.Q.setTargetAtTime(2.6, now, 0.02);
         } else {
-          // High-pass sweep: 80Hz -> 4200Hz
           const t = v / 100;
-          const freq = 80 * Math.pow(52, t);
+          const freq = 80 * Math.pow(50, t);
           djFilter.type = 'highpass';
           djFilter.frequency.setTargetAtTime(freq, now, 0.02);
-          djFilter.Q.setTargetAtTime(2.6, now, 0.02);
+          djFilter.Q.setTargetAtTime(2.2, now, 0.02);
         }
       }
 
@@ -853,283 +979,432 @@
         return 440 * Math.pow(2, (m - 69) / 12);
       }
 
-      // --- Drum & Synth Voices ---
+      // Sidechain pumping effect on bass & chords when kick hits
+      function triggerSidechain(time) {
+        if (!sidechainBus) return;
+        sidechainBus.gain.cancelScheduledValues(time);
+        sidechainBus.gain.setValueAtTime(1.0, time);
+        sidechainBus.gain.linearRampToValueAtTime(0.42, time + 0.015);
+        sidechainBus.gain.exponentialRampToValueAtTime(1.0, time + 0.22);
+      }
+
+      // --- Organic Club Drum & Synth Voices ---
       function playKick(time, accent = 1) {
+        // 1) Deep sub body
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(155, time);
-        osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+        osc.frequency.setValueAtTime(140, time);
+        osc.frequency.exponentialRampToValueAtTime(52, time + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.28);
 
-        gain.gain.setValueAtTime(0.95 * accent, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.95 * accent, time + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
 
         osc.connect(gain);
-        gain.connect(djFilter);
+        gain.connect(drumBus);
         osc.start(time);
-        osc.stop(time + 0.34);
+        osc.stop(time + 0.36);
+
+        // 2) Subtle acoustic-like beater click
+        const click = audioCtx.createBufferSource();
+        click.buffer = pinkNoiseBuffer;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1600;
+        bp.Q.value = 1.2;
+        const cGain = audioCtx.createGain();
+        cGain.gain.setValueAtTime(0.28 * accent, time);
+        cGain.gain.exponentialRampToValueAtTime(0.001, time + 0.018);
+        click.connect(bp);
+        bp.connect(cGain);
+        cGain.connect(drumBus);
+        click.start(time);
+        click.stop(time + 0.025);
+
+        triggerSidechain(time);
       }
 
-      function playSnare(time, accent = 1) {
-        // Noise burst
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = noiseBuffer;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'bandpass';
-        hp.frequency.value = 1800;
-        const nGain = audioCtx.createGain();
-        nGain.gain.setValueAtTime(0.45 * accent, time);
-        nGain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-        noise.connect(hp);
-        hp.connect(nGain);
-        nGain.connect(djFilter);
-        noise.start(time);
-        noise.stop(time + 0.2);
+      function playClapSnare(time, accent = 1, isRoll = false) {
+        // Multi-layered handclap (4 micro-offset bursts like TR-909)
+        const offsets = isRoll ? [0] : [0, 0.011, 0.022, 0.032];
+        offsets.forEach((off, idx) => {
+          const t = time + off;
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = pinkNoiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = isRoll ? 1500 : 1250 + idx * 140;
+          bp.Q.value = 1.5;
 
-        // Body tone
+          const gain = audioCtx.createGain();
+          const isTail = idx === offsets.length - 1;
+          const dur = isTail ? (isRoll ? 0.12 : 0.22) : 0.025;
+          gain.gain.setValueAtTime((isTail ? 0.42 : 0.32) * accent, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          noise.connect(bp);
+          bp.connect(gain);
+          gain.connect(drumBus);
+          if (isTail) gain.connect(reverbSend);
+          noise.start(t);
+          noise.stop(t + dur + 0.02);
+        });
+
+        // Subtle warm snare body
         const osc = audioCtx.createOscillator();
         const oGain = audioCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(210, time);
-        osc.frequency.exponentialRampToValueAtTime(110, time + 0.08);
-        oGain.gain.setValueAtTime(0.32 * accent, time);
-        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        osc.frequency.setValueAtTime(195, time);
+        osc.frequency.exponentialRampToValueAtTime(118, time + 0.07);
+        oGain.gain.setValueAtTime(0.18 * accent, time);
+        oGain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
         osc.connect(oGain);
-        oGain.connect(djFilter);
+        oGain.connect(drumBus);
         osc.start(time);
-        osc.stop(time + 0.13);
+        osc.stop(time + 0.12);
       }
 
-      function playHat(time, open = false, accent = 1) {
+      function playHat(time, open = false, accent = 0.7) {
         const noise = audioCtx.createBufferSource();
         noise.buffer = noiseBuffer;
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = 7200;
+        hp.frequency.value = 6800;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 13500; // Tame harsh digital hiss
+
         const gain = audioCtx.createGain();
-        const dur = open ? 0.18 : 0.055;
-        gain.gain.setValueAtTime(0.22 * accent, time);
+        const dur = open ? 0.19 : 0.048;
+        gain.gain.setValueAtTime(0.18 * accent, time);
         gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
         noise.connect(hp);
-        hp.connect(gain);
-        gain.connect(djFilter);
+        hp.connect(lp);
+        lp.connect(gain);
+        gain.connect(drumBus);
+        if (open) gain.connect(reverbSend);
         noise.start(time);
         noise.stop(time + dur + 0.01);
       }
 
-      function playBass(time, midi, wave = 'sawtooth', dur = 0.2) {
-        const osc = audioCtx.createOscillator();
+      function playWarmBass(time, midi, cutoff = 750, dur = 0.24) {
+        const freq = midiToFreq(midi);
+
+        // 1) Pure warm sub sine
+        const sub = audioCtx.createOscillator();
+        const subG = audioCtx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(freq, time);
+        subG.gain.setValueAtTime(0.001, time);
+        subG.gain.linearRampToValueAtTime(0.32, time + 0.008);
+        subG.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        sub.connect(subG);
+        subG.connect(sidechainBus);
+        sub.start(time);
+        sub.stop(time + dur + 0.02);
+
+        // 2) Dual detuned warm oscillators through envelope filter
         const flt = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = wave;
-        osc.frequency.setValueAtTime(midiToFreq(midi), time);
-
         flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(950, time);
-        flt.frequency.exponentialRampToValueAtTime(240, time + dur);
-        flt.Q.value = 4;
+        flt.frequency.setValueAtTime(cutoff, time);
+        flt.frequency.exponentialRampToValueAtTime(150, time + dur * 0.85);
+        flt.Q.value = 2.2;
 
-        gain.gain.setValueAtTime(0.34, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-
-        osc.connect(flt);
-        flt.connect(gain);
-        gain.connect(djFilter);
-        osc.start(time);
-        osc.stop(time + dur + 0.02);
-      }
-
-      function playArp(time, midi, wave = 'triangle', dur = 0.16, vol = 0.16) {
-        const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = wave;
-        osc.frequency.setValueAtTime(midiToFreq(midi), time);
-        gain.gain.setValueAtTime(vol, time);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.22, time + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-        osc.connect(gain);
-        gain.connect(djFilter);
-        osc.start(time);
-        osc.stop(time + dur + 0.02);
-      }
 
-      function playChordStab(time, notes, dur = 0.45) {
-        notes.forEach((m) => {
+        [-6, 6].forEach((detune) => {
           const osc = audioCtx.createOscillator();
-          const flt = audioCtx.createBiquadFilter();
-          const gain = audioCtx.createGain();
           osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(midiToFreq(m), time);
-          flt.type = 'lowpass';
-          flt.frequency.setValueAtTime(1900, time);
-          flt.frequency.exponentialRampToValueAtTime(550, time + dur);
-          gain.gain.setValueAtTime(0.065, time);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          osc.frequency.setValueAtTime(freq, time);
+          osc.detune.value = detune;
           osc.connect(flt);
-          flt.connect(gain);
-          gain.connect(djFilter);
           osc.start(time);
           osc.stop(time + dur + 0.02);
         });
+
+        flt.connect(gain);
+        gain.connect(sidechainBus);
       }
 
-      function playCountBeep(time, high = false) {
+      function playElectricPianoChord(time, notes, dur = 0.52, vol = 0.085) {
+        const bus = audioCtx.createGain();
+        bus.gain.setValueAtTime(0.001, time);
+        bus.gain.linearRampToValueAtTime(vol, time + 0.015);
+        bus.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(2200, time);
+        flt.frequency.exponentialRampToValueAtTime(680, time + dur);
+
+        notes.forEach((m, idx) => {
+          const freq = midiToFreq(m);
+          // Warm fundamental (Rhodes-like)
+          const osc1 = audioCtx.createOscillator();
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc1.detune.value = (idx % 2 === 0 ? -4 : 4);
+
+          // Soft bell overtone (2x freq, short decay)
+          const osc2 = audioCtx.createOscillator();
+          const g2 = audioCtx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, time);
+          g2.gain.setValueAtTime(0.28, time);
+          g2.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+
+          osc1.connect(flt);
+          osc2.connect(g2);
+          g2.connect(flt);
+          osc1.start(time);
+          osc2.start(time);
+          osc1.stop(time + dur + 0.03);
+          osc2.stop(time + 0.18);
+        });
+
+        flt.connect(bus);
+        bus.connect(sidechainBus);
+        bus.connect(reverbSend);
+      }
+
+      function playWarmPluck(time, midi, dur = 0.24, vol = 0.14) {
+        const freq = midiToFreq(midi);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq * 2, time);
+
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(2800, time);
+        flt.frequency.exponentialRampToValueAtTime(420, time + dur);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.25;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(vol, time + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc1.connect(flt);
+        osc2.connect(g2);
+        g2.connect(flt);
+        flt.connect(gain);
+        gain.connect(sidechainBus);
+        gain.connect(delaySend);
+        gain.connect(reverbSend);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + dur + 0.02);
+        osc2.stop(time + dur + 0.02);
+      }
+
+      // Soft wooden rim / organic pulse instead of harsh sine beep
+      function playSoftPulse(time, accent = false) {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(high ? 1320 : 660, time);
-        gain.gain.setValueAtTime(0.38, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + (high ? 0.3 : 0.14));
+        const base = accent ? 880 : 520;
+        osc.frequency.setValueAtTime(base, time);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.72, time + 0.07);
+        gain.gain.setValueAtTime(0.24, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
         osc.connect(gain);
         gain.connect(masterGain);
+        gain.connect(reverbSend);
         osc.start(time);
-        osc.stop(time + 0.32);
+        osc.stop(time + 0.12);
       }
 
       function playFinishFanfare() {
         ensureAudio();
         const now = audioCtx.currentTime;
-        // Space chime arpeggio C5 -> E5 -> G5 -> C6
-        const notes = [72, 76, 79, 84];
-        notes.forEach((n, idx) => {
-          const t = now + idx * 0.085;
+        // Lush warm major-9th landing pad chord with reverb
+        const chord = [60, 64, 67, 71, 74, 79];
+        chord.forEach((n, idx) => {
+          const t = now + idx * 0.045;
           const osc = audioCtx.createOscillator();
+          const flt = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(midiToFreq(n), t);
-          gain.gain.setValueAtTime(0.32, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
-          osc.connect(gain);
+          osc.detune.value = (idx % 2 === 0 ? -5 : 5);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(2400, t);
+          flt.frequency.exponentialRampToValueAtTime(600, t + 1.6);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+          osc.connect(flt);
+          flt.connect(gain);
           gain.connect(masterGain);
+          gain.connect(reverbSend);
           osc.start(t);
-          osc.stop(t + 0.68);
+          osc.stop(t + 1.85);
         });
       }
 
-      // --- DJ Sampler FX ---
+      // --- DJ Sampler FX (with Reverb for natural blend) ---
       function triggerSFX(type) {
         ensureAudio();
         const now = audioCtx.currentTime;
 
         if (type === 'airhorn') {
-          // Classic DJ Airhorn (3 short blasts)
           [0, 0.15, 0.30].forEach((offset, i) => {
             const dur = i === 2 ? 0.55 : 0.12;
+            const flt = audioCtx.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.value = 2600;
+            flt.connect(masterGain);
+            flt.connect(reverbSend);
             [440, 554.37, 659.25].forEach((f) => {
               const osc = audioCtx.createOscillator();
               const gain = audioCtx.createGain();
               osc.type = 'sawtooth';
               osc.frequency.setValueAtTime(f * 0.96, now + offset);
-              osc.frequency.exponentialRampToValueAtTime(f * 1.03, now + offset + 0.04);
-              gain.gain.setValueAtTime(0.14, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(f * 1.02, now + offset + 0.04);
+              gain.gain.setValueAtTime(0.11, now + offset);
               gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
               osc.connect(gain);
-              gain.connect(masterGain);
+              gain.connect(flt);
               osc.start(now + offset);
               osc.stop(now + offset + dur + 0.02);
             });
           });
         } else if (type === 'scratch') {
-          // Vinyl DJ Scratch
           [0, 0.13].forEach((offset) => {
-            const osc = audioCtx.createOscillator();
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = pinkNoiseBuffer;
             const flt = audioCtx.createBiquadFilter();
             const gain = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, now + offset);
-            osc.frequency.exponentialRampToValueAtTime(1150, now + offset + 0.055);
-            osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.11);
             flt.type = 'bandpass';
-            flt.frequency.value = 1400;
-            flt.Q.value = 3.5;
-            gain.gain.setValueAtTime(0.45, now + offset);
+            flt.frequency.setValueAtTime(420, now + offset);
+            flt.frequency.exponentialRampToValueAtTime(2200, now + offset + 0.055);
+            flt.frequency.exponentialRampToValueAtTime(380, now + offset + 0.11);
+            flt.Q.value = 5.0;
+            gain.gain.setValueAtTime(0.65, now + offset);
             gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
-            osc.connect(flt);
+            noise.connect(flt);
             flt.connect(gain);
             gain.connect(masterGain);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.13);
+            noise.start(now + offset);
+            noise.stop(now + offset + 0.13);
           });
         } else if (type === 'laser') {
           const osc = audioCtx.createOscillator();
+          const flt = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(2100, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.28);
-          gain.gain.setValueAtTime(0.32, now);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1600, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+          flt.type = 'lowpass';
+          flt.frequency.value = 2400;
+          gain.gain.setValueAtTime(0.28, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.connect(gain);
+          osc.connect(flt);
+          flt.connect(gain);
           gain.connect(masterGain);
+          gain.connect(delaySend);
           osc.start(now);
           osc.stop(now + 0.31);
         } else if (type === 'roger') {
-          // Apollo Quindar tone (2525Hz -> 2475Hz)
+          // Soft NASA Quindar tone with gentle envelope
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(2525, now);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.setValueAtTime(0.28, now + 0.18);
+          osc.frequency.setValueAtTime(2475, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.2, now + 0.015);
+          gain.gain.setValueAtTime(0.2, now + 0.16);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
           osc.connect(gain);
           gain.connect(masterGain);
+          gain.connect(reverbSend);
           osc.start(now);
-          osc.stop(now + 0.23);
+          osc.stop(now + 0.24);
         } else if (type === 'riser') {
-          const osc = audioCtx.createOscillator();
           const noise = audioCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
+          noise.buffer = pinkNoiseBuffer;
           const flt = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.exponentialRampToValueAtTime(1500, now + 1.1);
           flt.type = 'bandpass';
-          flt.frequency.setValueAtTime(400, now);
-          flt.frequency.exponentialRampToValueAtTime(4500, now + 1.1);
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.linearRampToValueAtTime(0.3, now + 1.0);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-          osc.connect(gain);
+          flt.frequency.setValueAtTime(280, now);
+          flt.frequency.exponentialRampToValueAtTime(4200, now + 1.15);
+          flt.Q.value = 2.8;
+          gain.gain.setValueAtTime(0.02, now);
+          gain.gain.linearRampToValueAtTime(0.45, now + 1.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
           noise.connect(flt);
           flt.connect(gain);
           gain.connect(masterGain);
-          osc.start(now);
+          gain.connect(reverbSend);
           noise.start(now);
-          osc.stop(now + 1.18);
-          noise.stop(now + 1.18);
+          noise.stop(now + 1.22);
         } else if (type === 'cheer') {
-          // Filtered noise burst simulating crowd cheer / clap
-          for (let i = 0; i < 4; i++) {
-            const t = now + i * 0.035;
+          for (let i = 0; i < 5; i++) {
+            const t = now + i * 0.032;
             const noise = audioCtx.createBufferSource();
-            noise.buffer = noiseBuffer;
+            noise.buffer = pinkNoiseBuffer;
             const bp = audioCtx.createBiquadFilter();
             bp.type = 'bandpass';
-            bp.frequency.value = 1100 + i * 280;
-            bp.Q.value = 1.6;
+            bp.frequency.value = 900 + i * 240;
+            bp.Q.value = 1.4;
             const g = audioCtx.createGain();
             g.gain.setValueAtTime(0.22, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
             noise.connect(bp);
             bp.connect(g);
             g.connect(masterGain);
+            g.connect(reverbSend);
             noise.start(t);
-            noise.stop(t + 0.48);
+            noise.stop(t + 0.54);
           }
         }
       }
 
       // =========================================================
-      // 4. Voice Guide (Web Speech API)
+      // 4. Voice Guide (Calm, Natural English via Web Speech API)
       // =========================================================
-      function speak(text) {
+      let preferredEnVoice = null;
+      function pickEnglishVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const enVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+        // Prefer high-quality natural English voices
+        const priority = ['google us english', 'natural', 'aria', 'jenny', 'samantha', 'daniel', 'zira', 'david'];
+        for (const key of priority) {
+          const found = enVoices.find((v) => v.name.toLowerCase().includes(key));
+          if (found) {
+            preferredEnVoice = found;
+            return;
+          }
+        }
+        preferredEnVoice = enVoices[0] || null;
+      }
+      if ('speechSynthesis' in window) {
+        pickEnglishVoice();
+        window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+      }
+
+      function speak(text, rate = 0.86) {
         if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'ja-JP';
-          u.rate = 1.18;
-          u.pitch = 1.05;
+          u.lang = 'en-US';
+          if (preferredEnVoice) u.voice = preferredEnVoice;
+          u.rate = rate;
+          u.pitch = 0.96;
           u.volume = Math.min(1, state.masterVolume + 0.15);
           window.speechSynthesis.speak(u);
         } catch (_) {}
@@ -1140,45 +1415,46 @@
       // =========================================================
       const LOOKAHEAD_MS = 25;
       const SCHEDULE_AHEAD_SEC = 0.12;
-      let countInStep = 0;
 
       function getSecondsPer16th() {
         return (60.0 / state.bpm) / 4.0;
       }
 
-      function scheduleStep(step, time) {
+      function scheduleStep(step, rawTime) {
         const track = TRACKS[state.trackKey];
+        // Subtle human swing on odd 16th notes
+        const swingOffset = (step % 2 === 1) ? getSecondsPer16th() * (track.swing || 0) : 0;
+        const time = rawTime + swingOffset;
 
         // Count-in phase (4 beats before mission starts: 3, 2, 1, fill -> GO!)
         if (state.mode === 'countin') {
           if (step === 0 || step === 4 || step === 8) {
             const countVal = 3 - (step / 4);
-            playHat(time, false, 0.9);
-            playCountBeep(time, false);
+            const words = { 3: 'Three', 2: 'Two', 1: 'One' };
+            playHat(time, false, 0.55);
+            playSoftPulse(time, false);
             scheduleUI(time, () => {
               setPhase('COUNT-IN', '');
               timerDigits.textContent = countVal.toString();
-              statusMsg.textContent = '目を閉じて準備してください…';
-              if (countVal === 3) speak('さん、にー、いち');
+              statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
+              speak(words[countVal], 0.85);
             });
           } else if (step === 12 || step === 14 || step === 15) {
-            // Short DJ snare fill on beat 4 leading into the drop!
-            playSnare(time, step === 15 ? 1.0 : 0.7);
+            playClapSnare(time, step === 15 ? 0.9 : 0.55, true);
             if (step === 12) {
               scheduleUI(time, () => {
                 timerDigits.textContent = 'GO!';
-                statusMsg.textContent = 'スタート！';
-                speak('スタート！');
+                statusMsg.textContent = 'スタート！ (Launch!)';
+                speak('Go!', 0.9);
               });
             }
             if (step === 15) {
-              // Next step is 0 (bar 1 beat 1): mission starts right on the drop!
               state.mode = 'running';
-              state.startTimeCtx = time + getSecondsPer16th();
+              state.startTimeCtx = rawTime + getSecondsPer16th();
               state.barCount = 0;
               state.stepCounter = 0;
               state.lastAnnouncedSec = -1;
-              playCountBeep(state.startTimeCtx, true);
+              playSoftPulse(state.startTimeCtx, true);
             }
           }
           return;
@@ -1186,67 +1462,63 @@
 
         if (state.mode !== 'running') return;
 
-        // Determine remaining time at this scheduled note
-        const elapsedAtNote = time - state.startTimeCtx;
+        const elapsedAtNote = rawTime - state.startTimeCtx;
         if (elapsedAtNote < -0.02) return;
 
         const isTimed = state.durationSec > 0;
         const remaining = isTimed ? Math.max(0, state.durationSec - elapsedAtNote) : 999;
 
-        // If timed mission has ended at or before this note, stop scheduling beats
         if (isTimed && elapsedAtNote >= state.durationSec) {
           return;
         }
 
-        // Dynamic arrangement based on progress
         const progress = isTimed ? elapsedAtNote / state.durationSec : 0.5;
         const isFinal5 = isTimed && remaining <= 5.05;
         const isFinal2 = isTimed && remaining <= 2.05;
 
         // Kick
         if (state.stems.kick && track.kick[step]) {
-          playKick(time, isFinal5 ? 1.1 : 1.0);
+          playKick(time, track.kick[step] * (isFinal5 ? 1.08 : 1.0));
         }
 
-        // Percussion (Snare + Hi-Hat + Final 5s Build-up Snare Roll!)
+        // Percussion (Clap/Snare + Groovy Hi-Hat + Final 5s Build-up)
         if (state.stems.perc) {
           if (isFinal2) {
-            // 16th-note build-up snare roll!
-            playSnare(time, 0.5 + (step % 4) * 0.14);
+            playClapSnare(time, 0.42 + (step % 4) * 0.14, true);
           } else if (isFinal5 && step % 2 === 0) {
-            // 8th-note snare build-up
-            playSnare(time, 0.62);
-          } else if (track.snare[step]) {
-            playSnare(time, 0.9);
+            playClapSnare(time, 0.58, true);
+          } else if (track.clap[step]) {
+            playClapSnare(time, track.clap[step], false);
           }
 
-          if (track.hat[step] || (progress > 0.6 && step % 2 === 0)) {
-            playHat(time, step % 4 === 2, 0.85);
+          const hatVel = track.hat[step] || (progress > 0.6 && step % 2 === 0 ? 0.35 : 0);
+          if (hatVel > 0) {
+            playHat(time, step % 4 === 2, hatVel);
           }
         }
 
-        // Bass
+        // Warm Bass
         if (state.stems.bass && track.bass[step]) {
-          playBass(time, track.bass[step], track.bassWave, getSecondsPer16th() * 1.8);
+          playWarmBass(time, track.bass[step], track.bassTone, getSecondsPer16th() * 2.1);
         }
 
-        // Synth (Arp enters after 25% progress or in endless mode; chords on beat 1)
+        // Electric Piano Chords + Soft Pluck Melody
         if (state.stems.synth) {
-          if ((progress >= 0.25 || !isTimed) && track.arp[step]) {
-            const octaveBoost = isFinal5 ? 12 : 0;
-            playArp(time, track.arp[step] + octaveBoost, track.synthWave, getSecondsPer16th() * 1.4, isFinal5 ? 0.19 : 0.14);
+          if (track.chordRhythm.includes(step)) {
+            const chordIdx = state.barCount % track.chords.length;
+            playElectricPianoChord(time, track.chords[chordIdx], getSecondsPer16th() * 5.2, 0.088);
           }
-          if (step === 0 || step === 8) {
-            const chordIdx = (state.barCount % track.chord.length);
-            playChordStab(time, track.chord[chordIdx], getSecondsPer16th() * 5);
+          if ((progress >= 0.25 || !isTimed) && track.pluck[step]) {
+            const octaveBoost = isFinal5 ? 12 : 0;
+            playWarmPluck(time, track.pluck[step] + octaveBoost, getSecondsPer16th() * 2.2, isFinal5 ? 0.16 : 0.12);
           }
         }
 
-        // Visual Beat & Footstep Sync (on quarter notes: step 0, 4, 8, 12)
+        // Visual Beat & Footstep Sync
         if (step % 4 === 0) {
           const isLeft = (state.beatCounter % 2 === 0);
           state.beatCounter++;
-          scheduleUI(time, () => {
+          scheduleUI(rawTime, () => {
             state.beatPulse = 1.0;
             state.stepCounter++;
             stepCountEl.textContent = `${state.stepCounter} STEPS`;
@@ -1307,10 +1579,9 @@
         } else {
           // Timed Mission with 4-beat count-in
           state.mode = 'countin';
-          countInStep = 0;
           state.nextNoteTime = audioCtx.currentTime + 0.08;
           setPhase('COUNT-IN', '');
-          statusMsg.textContent = '目を閉じて準備してください…';
+          statusMsg.textContent = '目を閉じて準備してください… (Close your eyes)';
         }
 
         startBtn.textContent = '⏸ STOP MISSION';
@@ -1345,7 +1616,7 @@
         state.mode = 'done';
         clearInterval(schedulerTimer);
         playFinishFanfare();
-        speak('ストップ！終了です。目を開けて位置を確認してください！');
+        speak('Stop. Mission complete. Open your eyes.', 0.84);
 
         setPhase('MISSION COMPLETE!', 'done');
         timerDigits.textContent = '0.00';
@@ -1407,15 +1678,16 @@
                 statusMsg.textContent = 'ラストスパート！そのままキープ！';
                 if (remCeil !== state.lastAnnouncedSec && remCeil <= 5 && remCeil >= 1) {
                   state.lastAnnouncedSec = remCeil;
-                  playCountBeep(audioCtx.currentTime, remCeil === 1);
-                  speak(String(remCeil));
+                  const countWords = { 5: 'Five', 4: 'Four', 3: 'Three', 2: 'Two', 1: 'One' };
+                  playSoftPulse(audioCtx.currentTime, remCeil === 1);
+                  speak(countWords[remCeil], 0.86);
                 }
               } else if (rem <= 10.2 && state.durationSec >= 30) {
                 setPhase('BOOST PHASE', '');
                 statusMsg.textContent = 'あと10秒！リズムをキープしよう！';
                 if (state.lastAnnouncedSec !== 10) {
                   state.lastAnnouncedSec = 10;
-                  speak('あと10秒！');
+                  speak('Ten seconds left.', 0.85);
                 }
               } else if (elapsed > state.durationSec * 0.33) {
                 setPhase('ORBIT CRUISE', '');
@@ -1527,7 +1799,7 @@
       voiceToggle.addEventListener('click', () => {
         state.voiceEnabled = !state.voiceEnabled;
         voiceToggle.classList.toggle('on', state.voiceEnabled);
-        voiceToggle.textContent = state.voiceEnabled ? '🗣️ 音声ガイド: ON' : '🔇 音声ガイド: OFF';
+        voiceToggle.textContent = state.voiceEnabled ? '🗣️ Voice (EN): ON' : '🔇 Voice (EN): OFF';
       });
 
       // Track selector
@@ -1541,6 +1813,7 @@
           bpmSlider.value = state.bpm;
           bpmVal.textContent = `${state.bpm} BPM`;
           updateDeckInfo();
+          updateDelayTime();
         });
       });
 
@@ -1549,6 +1822,7 @@
         state.bpm = Number(bpmSlider.value);
         bpmVal.textContent = `${state.bpm} BPM`;
         updateDeckInfo();
+        updateDelayTime();
       });
 
       // Filter slider
